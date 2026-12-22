@@ -9,18 +9,18 @@
           <v-row
             ><v-col cols="12" sm="5">
               <v-text-field
-                dense
+                density="compact"
                 label="Forename"
                 v-model="name.forename"
-                @input="getNameCombinations()"
+                @update:model-value="getNameCombinations()"
               ></v-text-field>
             </v-col>
             <v-col cols="12" sm="7">
               <v-text-field
-                dense
+                density="compact"
                 label="Surname"
                 v-model="name.surname"
-                @input="getNameCombinations()"
+                @update:model-value="getNameCombinations()"
               ></v-text-field> </v-col
           ></v-row>
         </v-container>
@@ -28,42 +28,42 @@
           <v-row>
             <v-col cols="12" sm="4" md="4" class="mt-n5">
               <v-text-field
-                dense
+                density="compact"
                 label="Prefix"
                 v-model="name.prefix"
-                @input="getNameCombinations()"
+                @update:model-value="getNameCombinations()"
               ></v-text-field>
             </v-col>
             <v-col cols="12" sm="8" md="8" class="mt-n5">
               <v-text-field
-                dense
+                density="compact"
                 label="Forename"
                 v-model="name.forename"
-                @input="getNameCombinations()"
+                @update:model-value="getNameCombinations()"
               ></v-text-field>
             </v-col>
             <v-col cols="12" class="mt-n5">
               <v-text-field
-                dense
+                density="compact"
                 label="Middle names"
                 v-model="name.middlenames"
-                @input="getNameCombinations()"
+                @update:model-value="getNameCombinations()"
               ></v-text-field>
             </v-col>
             <v-col cols="12" sm="8" md="8" class="mt-n5">
               <v-text-field
-                dense
+                density="compact"
                 label="Surname"
                 v-model="name.surname"
-                @input="getNameCombinations()"
+                @update:model-value="getNameCombinations()"
               ></v-text-field>
             </v-col>
             <v-col cols="12" sm="4" md="4" class="mt-n5">
               <v-text-field
-                dense
+                density="compact"
                 label="Suffix"
                 v-model="name.suffix"
-                @input="getNameCombinations()"
+                @update:model-value="getNameCombinations()"
               ></v-text-field>
             </v-col>
           </v-row>
@@ -72,6 +72,7 @@
       <v-col cols="1">
         <v-btn
           icon
+          variant="text"
           aria-label="Toggle detailed name form"
           @click="toggleExpansion()"
           class="mt-5 ml-n3"

@@ -3,16 +3,17 @@
     <ContactEdit
       v-show="false"
       ref="editNewContact"
-      :contact="this.conNew"
+      :contact="conNew"
       @saved="saveNewContact($event)"
     />
-    <v-file-input
+    <input
       ref="fileInput"
+      type="file"
       class="d-none"
-      accept=".vcf"
-      label="Import .vcf-file"
+      aria-hidden="true"
+      accept=".vcf,text/vcard"
       @change="importVcf($event)"
-    ></v-file-input>
+    />
 
     <v-row>
       <v-col cols="12">
@@ -29,8 +30,8 @@
           class="d-flex align-center justify-center"
           style="height: 90vh"
         >
-          <v-btn color="primary" x-large @click="newContact()">
-            <v-icon left>mdi-account-plus</v-icon>
+          <v-btn color="primary" size="x-large" @click="newContact()">
+            <v-icon start>mdi-account-plus</v-icon>
             Create a new contact
           </v-btn>
         </div>
@@ -39,44 +40,70 @@
 
     <v-speed-dial
       v-model="fab"
-      fixed
-      right
-      bottom
-      direction="top"
+      location="top center"
       transition="slide-y-reverse-transition"
     >
-      <template v-slot:activator>
-        <v-btn v-model="fab" color="primary" fab title="Manage contacts">
-          <v-icon v-if="fab"> mdi-close </v-icon>
-          <v-icon v-else> mdi-account-multiple-plus</v-icon>
-        </v-btn>
+      <template #activator="{ props: activatorProps }">
+        <v-btn
+          v-bind="activatorProps"
+          class="contacts__fab"
+          color="primary"
+          size="large"
+          :icon="fab ? 'mdi-close' : 'mdi-account-multiple-plus'"
+          title="Manage contacts"
+          aria-label="Manage contacts"
+        ></v-btn>
       </template>
-      <v-btn fab small color="success" title="Create contact" @click="newContact()">
-        <v-icon>mdi-plus</v-icon>
-      </v-btn>
-      <v-btn fab small color="primary" title="Export all" @click="exportContacts()">
-        <v-icon>mdi-download</v-icon>
-      </v-btn>
-      <v-btn fab small color="primary" title="Import contacts" @click="openFileInput()">
-        <v-icon>mdi-upload</v-icon>
-      </v-btn>
-      <v-btn fab small color="error" title="Delete all" @click="deleteAllContacts()">
-        <v-icon>mdi-delete</v-icon>
-      </v-btn>
+      <v-btn
+        key="create"
+        icon="mdi-plus"
+        size="small"
+        color="success"
+        title="Create contact"
+        @click="newContact()"
+      ></v-btn>
+      <v-btn
+        key="export"
+        icon="mdi-download"
+        size="small"
+        color="primary"
+        title="Export all"
+        @click="exportContacts()"
+      ></v-btn>
+      <v-btn
+        key="import"
+        icon="mdi-upload"
+        size="small"
+        color="primary"
+        title="Import contacts"
+        @click="openFileInput()"
+      ></v-btn>
+      <v-btn
+        key="delete"
+        icon="mdi-delete"
+        size="small"
+        color="error"
+        title="Delete all"
+        @click="deleteAllContacts()"
+      ></v-btn>
     </v-speed-dial>
 
     <v-snackbar v-model="snackbar.open" :timeout="snackbar.timeout">
       {{ snackbar.text }}
-      <template v-slot:action="{ attrs }">
-        <v-btn text color="primary" v-bind="attrs" @click="snackbar.open = false">
-          Close
-        </v-btn>
+      <template #actions>
+        <v-btn variant="text" color="primary" @click="snackbar.open = false"> Close </v-btn>
       </template>
     </v-snackbar>
   </div>
 </template>
 
 <style>
+.contacts__fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+}
 .avatar-gradient {
   background: linear-gradient(
     0deg,
@@ -89,7 +116,8 @@
 <script>
 import ContactList from "@/components/ContactList.vue";
 import ContactEdit from "@/components/contactEdit/ContactEdit.vue";
-import { openDB } from "idb/with-async-ittr.js";
+import { openDB } from "idb";
+import vCard from "vcf";
 
 export default {
   name: "contacts",
@@ -123,25 +151,22 @@ export default {
       fab: false,
       snackbar: {
         text: "Error",
-        timeout: "3000",
+        timeout: 3000,
         open: false,
       },
     };
   },
-  computed: {
-    contactsC: function () {
-      return this.contacts;
-    },
-  },
   created() {
-    initContactsDb();
     this.getContacts();
   },
   methods: {
     openFileInput: function () {
-      this.$refs.fileInput.$refs.input.click();
+      this.$refs.fileInput.click();
     },
     importVcf: function (event) {
+      const file = event.target.files[0];
+      event.target.value = ""; // allow importing the same file again
+
       // Browser is not compatible
       if (!window.FileReader) {
         this.snackbar.text = "Browser is not compatible";
@@ -150,34 +175,40 @@ export default {
       }
 
       // discard if no files given
-      if (event == null || event == undefined || event.length <= 0) {
+      if (!file) {
         this.snackbar.text = "No files given";
         this.snackbar.open = true;
         return;
       }
 
       let fr = new FileReader();
-      fr.onload = () => {
+      fr.onload = async () => {
         // parse file to vCard
-        let vCard = require("vcf");
         let vcfFile = fr.result;
         vcfFile = vcfFile.replace(/[=](\s+)[=](?!$)/gm, "=");
-        let cards = vCard.parse(vcfFile);
+        // the vcf parser only splits on CRLF, but many files use LF line endings
+        vcfFile = vcfFile.replace(/\r?\n/g, "\r\n");
+        let cards;
+        try {
+          cards = vCard.parse(vcfFile);
+        } catch (error) {
+          console.error(error);
+          this.snackbar.text = "Could not read .vcf-file";
+          this.snackbar.open = true;
+          return;
+        }
 
         // add to data db
-        cards.forEach((card) => {
-          let cardObject = this.formatContact(card);
-          addContact(cardObject);
-        });
+        await Promise.all(cards.map((card) => addContact(this.formatContact(card))));
 
-        // add to data compnent
+        // add to data component
         this.getContacts();
       };
-      fr.readAsText(event);
+      fr.readAsText(file);
     },
     formatContact: function (card) {
       // set new contact object
-      let conNew = JSON.parse(JSON.stringify(this.conNew)); // dirty, but 'conNew = { ...this.conNew };' doesn't worked for cloning
+      let conNew = JSON.parse(JSON.stringify(this.conNew));
 
       // set name
       let name = getFieldData(card.get("n"));
@@ -188,7 +219,7 @@ export default {
       conNew.name.suffix = name[4] !== undefined ? name[4] : "";
 
       // get full name (dirty)
-      if (getFieldData(card.get("fn")) !== []) {
+      if (getFieldData(card.get("fn")).length > 0) {
         conNew.name.full = getFieldData(card.get("fn"))[0];
       } else {
         conNew.name.full = "";
@@ -407,9 +438,9 @@ export default {
         a.name.surname > b.name.surname ? 1 : -1
       );
     },
-    deleteContact(contact) {
+    async deleteContact(contact) {
       // delete contact in db
-      deleteContactDb(contact.id);
+      await deleteContactDb(contact.id);
 
       // delete contact in vue data
       let i = this.getContactIndex(contact.id);
@@ -420,9 +451,9 @@ export default {
       this.snackbar.text = name + " deleted";
       this.snackbar.open = true;
     },
-    deleteAllContacts() {
+    async deleteAllContacts() {
       // delete contacts in db
-      deleteAllContactsDb();
+      await deleteAllContactsDb();
 
       // delete contacts in vue data
       this.contacts = [];
@@ -442,9 +473,9 @@ export default {
       this.saveContact(contact);
       // reset default data
     },
-    saveContact(updatedContact) {
+    async saveContact(updatedContact) {
       // update contact in db
-      saveContactDb(updatedContact);
+      await saveContactDb(updatedContact);
 
       // update contact in vue data
       if ("id" in updatedContact) {
@@ -466,8 +497,6 @@ export default {
       });
     },
     exportContacts() {
-      // init vCard
-      let vCard = require("vcf");
       let cards = [];
 
       // format contacts to vCard
@@ -537,7 +566,7 @@ export default {
       });
 
       // create vcf file content
-      let vcf = cards.toString();
+      let vcf = cards.map((card) => card.toString()).join(vCard.EOL);
 
       // create download
       let anchor = document.createElement("a");
@@ -561,47 +590,48 @@ export default {
 // indexedDb version
 const dbVersion = 6;
 
-async function initContactsDb() {
-  await openDB("ContactReader", dbVersion, {
-    upgrade(db) {
+// single shared connection, so the store exists before any read or write
+const dbPromise = openDB("ContactReader", dbVersion, {
+  upgrade(db) {
+    if (!db.objectStoreNames.contains("contacts")) {
       db.createObjectStore("contacts", {
         keyPath: "id",
         autoIncrement: true,
       });
-    },
-  });
-}
+    }
+  },
+});
 
 async function addContact(contact) {
-  const db = await openDB("ContactReader", dbVersion);
+  const db = await dbPromise;
 
   // add contact
   await db.add("contacts", contact);
 }
 
 async function deleteContactDb(id) {
-  const db = await openDB("ContactReader", dbVersion);
+  const db = await dbPromise;
 
   // delete entry
   await db.delete("contacts", id);
 }
 
 async function deleteAllContactsDb() {
-  const db = await openDB("ContactReader", dbVersion);
+  const db = await dbPromise;
 
   // delete all entries
   await db.clear("contacts");
 }
 
 async function saveContactDb(savedContact) {
-  const db = await openDB("ContactReader", dbVersion);
+  const db = await dbPromise;
 
   // update contact
   await db.put("contacts", savedContact);
 }
 
 async function getContactsFromDb() {
-  const db = await openDB("ContactReader", dbVersion);
+  const db = await dbPromise;
   return await db.getAll("contacts");
 }
 
@@ -692,10 +722,10 @@ function utf8_decode(str_data) {
   var tmp_arr = [],
     i = 0,
     ac = 0,
-    c1 = 0,
-    c2 = 0,
-    c3 = 0,
-    c4 = 0;
+    c1,
+    c2,
+    c3,
+    c4;
 
   str_data += "";
 

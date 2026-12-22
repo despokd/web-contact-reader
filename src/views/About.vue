@@ -1,7 +1,7 @@
 <template>
   <div class="about">
-    <v-col align="center">
-      <v-img max-width="150" src="/img/logo/logo-small-color.png"></v-img>
+    <v-col class="text-center">
+      <v-img class="mx-auto" max-width="150" src="/img/logo/logo-small-color.png"></v-img>
       <h2 class="py-3">Contact reader</h2>
       <p>
         Web based contact reader.<br />Import with vcf-files and manage your contacts
@@ -17,12 +17,12 @@
         :key="i"
         :color="item.color"
         :href="item.url"
-        fab
         icon
-        small
+        variant="text"
+        size="small"
         target="_blank"
       >
-        <v-icon>{{ item.icon }}</v-icon>
+        <v-icon :icon="item.icon"></v-icon>
       </v-btn>
     </v-col>
     <v-divider></v-divider>
@@ -224,7 +224,7 @@ export default {
     links: [
       {
         icon: "mdi-web",
-        color: "blue lighten-1",
+        color: "blue-lighten-1",
         url: "//tequilian.de",
       },
       {
@@ -234,7 +234,7 @@ export default {
       },
       {
         icon: "mdi-email",
-        color: "red darken-1",
+        color: "red-darken-1",
         url: "mailto:contact-reader@tequilian.de?subject=About",
       },
     ],

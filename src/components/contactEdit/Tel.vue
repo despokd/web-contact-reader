@@ -11,17 +11,17 @@
               <v-select
                 v-model="telItem.type"
                 :items="attr"
-                item-text="name"
+                item-title="name"
                 item-value="value"
                 multiple
-                dense
+                density="compact"
                 label="Attributes"
               ></v-select>
             </v-col>
             <v-col cols="6">
               <v-text-field
                 v-model="telItem.number"
-                dense
+                density="compact"
                 :rules="[rules.tel]"
                 label="Phone number"
               ></v-text-field>
@@ -30,11 +30,12 @@
               <v-btn
                 color="error"
                 icon
+                variant="text"
                 aria-label="Delete number"
                 @click="deleteTel(index)"
                 class="ml-n1"
               >
-                <v-icon small>mdi-delete</v-icon>
+                <v-icon size="small">mdi-delete</v-icon>
               </v-btn>
             </v-col>
           </v-row>
@@ -42,13 +43,13 @@
             <v-col>
               <v-btn
                 color="primary"
-                small
+                size="small"
                 @click="addTel()"
-                text
+                variant="text"
                 style="margin-top: 2px"
                 :class="tel.length > 0 ? 'mt-n8' : ''"
               >
-                <v-icon left>mdi-plus</v-icon>
+                <v-icon start>mdi-plus</v-icon>
                 Add phone number
               </v-btn>
             </v-col>
@@ -66,7 +67,7 @@ export default {
   name: "contact-edit-tel",
   props: {
     tel: {
-      default: Array,
+      default: () => [],
       type: Array,
     },
   },

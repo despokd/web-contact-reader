@@ -10,10 +10,12 @@
 npm install
 ```
 
+Requires Node.js 20.19+ or 22.12+ (CI uses Node 24).
+
 ### Compiles and hot-reloads for development
 
 ```shell
-npm run serve
+npm run dev
 ```
 
 ### Compiles and minifies for production
@@ -22,7 +24,13 @@ npm run serve
 npm run build
 ```
 
-### Lints and fixes files
+### Previews the production build
+
+```shell
+npm run preview
+```
+
+### Lints files
 
 ```shell
 npm run lint
@@ -30,4 +38,4 @@ npm run lint
 
 ### Customize configuration
 
-See [Configuration Reference](https://cli.vuejs.org/config/).
+See the [Vite configuration reference](https://vite.dev/config/).

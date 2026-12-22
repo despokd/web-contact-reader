@@ -6,13 +6,14 @@
       </v-col>
       <v-col cols="11">
         <v-container>
-          <v-row v-if="noteD.length > 0">
+          <v-row v-if="note.length > 0">
             <v-col cols="11">
               <v-textarea
-                v-model="noteD"
+                :model-value="note"
+                @update:model-value="$emit('update:note', $event)"
                 rows="1"
                 auto-grow
-                dense
+                density="compact"
                 label="Notes"
               ></v-textarea>
             </v-col>
@@ -20,25 +21,26 @@
               <v-btn
                 color="error"
                 icon
+                variant="text"
                 aria-label="Delete note"
                 @click="deleteNote()"
                 class="ml-n1"
               >
-                <v-icon small>mdi-delete</v-icon>
+                <v-icon size="small">mdi-delete</v-icon>
               </v-btn>
             </v-col>
           </v-row>
-          <v-row v-if="noteD.length <= 0">
+          <v-row v-if="note.length <= 0">
             <v-col>
               <v-btn
                 color="primary"
-                small
+                size="small"
                 @click="addNote()"
-                text
+                variant="text"
                 style="margin-top: 2px"
-                :class="noteD.length > 0 ? 'mt-n8' : ''"
+                :class="note.length > 0 ? 'mt-n8' : ''"
               >
-                <v-icon left>mdi-plus</v-icon>
+                <v-icon start>mdi-plus</v-icon>
                 Add note
               </v-btn>
             </v-col>
@@ -56,27 +58,20 @@ export default {
   name: "contact-edit-note",
   props: {
     note: {
-      default: String,
+      default: "",
       type: String,
     },
   },
-  data: () => {
-    return {
-      noteD: "",
-    };
-  },
+  emits: ["update:note"],
   components: {
     SectionIcon,
   },
-  mounted: function () {
-    this.noteD = this.note;
-  },
   methods: {
     addNote() {
-      this.noteD = " ";
+      this.$emit("update:note", " ");
     },
     deleteNote() {
-      this.noteD = "";
+      this.$emit("update:note", "");
     },
   },
 };
