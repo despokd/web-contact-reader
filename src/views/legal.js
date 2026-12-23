@@ -1,4 +1,4 @@
-// Imprint and privacy policy, copied from the portfolio CMS (Directus collection
+// Imprint and general privacy policy, copied from the portfolio CMS (Directus collection
 // `global_translations`, language en-GB) so the legal pages match kdomaratius.de.
 // Headings are shifted down one level to nest under the About page's own headings.
 // Update by copying the current text from Directus again.
@@ -64,4 +64,20 @@ export const privacyPolicy = `
 <p>You have the right to withdraw your consent in accordance with Article 7(3) of the GDPR, and it will take effect in the future.</p>
 <h4>Right of objection</h4>
 <p>You can object to the future processing of data in accordance with Article 21 of the GDPR at any time. It is possible to object specifically for the purpose of direct marketing.</p>
+`;
+
+// Written for this app, NOT from Directus: keep it true to what the app does.
+// Shown above the general privacy policy on the privacy page.
+export const appPrivacy = `
+<p>Contact reader runs entirely in your browser. This section describes what happens to your data when you use it; the general privacy policy below applies in addition.</p>
+<h3>Your contacts stay on your device</h3>
+<p>All contacts you import, create or edit are stored only in your browser's local database (IndexedDB) on your device. They are never uploaded to me or to any third party: there is no account, no sync and no server-side storage. Importing and exporting .vcf files happens locally as well.</p>
+<p>The data stays in your browser until you delete it, either in the app ("Delete all" or deleting single contacts) or by clearing this website's data in your browser settings. Because I never receive your contacts, I cannot view, correct, export or delete them for you; you control them directly.</p>
+<h3>No cookies, no tracking</h3>
+<p>This app sets no cookies and uses no analytics, tracking or advertising services. Fonts and icons are delivered from this website, not from third-party servers.</p>
+<h3>Server log files</h3>
+<p>When you open the app, the web server hosting it automatically records technical access data that your browser transmits: IP address, date and time of the request, requested file, referrer URL, browser type and version, and operating system. This data is processed on the basis of Article 6(1)(f) GDPR, my legitimate interest in delivering the website securely and without errors. It is not merged with other data sources.</p>
+<h3>External content you choose to open</h3>
+<p>A contact's photo can be stored as a link to an image on another website, for example when it was imported that way from a .vcf file. When such a contact is shown, your browser loads the image directly from that website, which receives your IP address.</p>
+<p>The "Maps" button of an address opens Google Maps with that address, and a contact's website button opens that website. Data is only sent to these services when you click the button.</p>
 `;

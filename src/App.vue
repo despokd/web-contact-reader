@@ -47,6 +47,29 @@
 .title {
   text-transform: capitalize;
 }
+
+/* legal texts (About, Privacy) rendered from src/views/legal.js */
+.legal h2 {
+  margin-top: 1.5em;
+}
+.legal h3,
+.legal h4 {
+  margin-top: 1em;
+}
+.legal p,
+.legal ul,
+.legal dl {
+  margin-bottom: 0.75em;
+}
+.legal ul {
+  padding-left: 1.5em;
+}
+.legal dt {
+  font-weight: bold;
+}
+.legal dd {
+  margin-left: 1.5em;
+}
 </style>
 
 <script>
@@ -55,6 +78,11 @@ export default {
     drawer: null,
     items: [
       { title: "Contacts", icon: "mdi-contacts", to: { name: "Contacts" } },
+      {
+        title: "Privacy",
+        icon: "mdi-shield-account-outline",
+        to: { name: "Privacy" },
+      },
       {
         title: "About",
         icon: "mdi-information-outline",

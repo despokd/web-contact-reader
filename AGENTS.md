@@ -18,4 +18,5 @@ Contact reader: a static Vue 3 + Vuetify 4 single-page app that imports, edits a
 - **vCard parsing:** the `vcf` parser only splits on CRLF, so imports normalize line endings first. Export joins cards with `vCard.EOL`.
 - **Birthdays** are stored as `YYYY-MM-DD`; year `0001` means "year unknown". Vuetify's date picker can't show year 1, so `BdayInput.vue` maps it to a placeholder year (1904) and back.
 - **Cropping (`Img.vue`):** cropperjs v2 lays out against on-screen sizes, so the cropper is created only after the dialog's open transition (`@after-enter`). `cropper.destroy()` also removes the source `<img>`, so a fresh one is made for each crop.
+- **Legal texts** live in `src/views/legal.js`. The imprint and general privacy policy are copies from the portfolio CMS (Directus); edit them there and re-copy. `appPrivacy` is written for this app and makes factual claims (no uploads, cookies, tracking or third-party requests); change it alongside any code that sends or stores data differently.
 - **Unused components:** `LocaleChanger.vue` and `QuickStart.vue` are not mounted anywhere. vue-i18n exists only for them; app text is otherwise hard-coded in English.

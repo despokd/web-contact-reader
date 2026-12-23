@@ -12,51 +12,24 @@
       </v-btn>
 
       <p class="pt-6">&copy; {{ year }} Kilian Domaratius</p>
+      <v-btn variant="text" color="primary" :to="{ name: 'Privacy' }">Privacy policy</v-btn>
     </v-col>
     <v-divider></v-divider>
     <v-col cols="12" class="legal mt-3">
       <h2>Imprint</h2>
       <!-- static, trusted text from ./legal.js -->
       <div v-html="imprint"></div>
-
-      <h2>Privacy policy</h2>
-      <div v-html="privacyPolicy"></div>
     </v-col>
   </div>
 </template>
 
 <script>
-import { imprint, privacyPolicy } from "./legal.js";
+import { imprint } from "./legal.js";
 
 export default {
   data: () => ({
     year: new Date().getFullYear(),
     imprint,
-    privacyPolicy,
   }),
 };
 </script>
-
-<style>
-.legal h2 {
-  margin-top: 1.5em;
-}
-.legal h3,
-.legal h4 {
-  margin-top: 1em;
-}
-.legal p,
-.legal ul,
-.legal dl {
-  margin-bottom: 0.75em;
-}
-.legal ul {
-  padding-left: 1.5em;
-}
-.legal dt {
-  font-weight: bold;
-}
-.legal dd {
-  margin-left: 1.5em;
-}
-</style>

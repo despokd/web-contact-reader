@@ -406,7 +406,6 @@ export default {
       return conNew;
     },
     generateImgSrc: (img) => {
-      let src = "https://i.pravatar.cc/300"; // fallback image
       if (img !== undefined) {
         if (img.encoding !== undefined) {
           // base64
@@ -421,7 +420,8 @@ export default {
         }
       }
 
-      return src;
+      // no third-party placeholder image: contacts without a photo show their initials
+      return "";
     },
     getContacts() {
       // get entries of database
