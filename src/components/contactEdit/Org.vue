@@ -10,7 +10,7 @@
             <v-col cols="11">
               <v-text-field
                 v-model="orgItem.org"
-                dense
+                density="compact"
                 label="Organization"
               ></v-text-field>
             </v-col>
@@ -18,28 +18,29 @@
               <v-btn
                 color="error"
                 icon
+                variant="text"
                 aria-label="Delete organization"
                 @click="deleteOrg(index)"
                 class="ml-n1"
               >
-                <v-icon small>mdi-delete</v-icon>
+                <v-icon size="small">mdi-delete</v-icon>
               </v-btn>
             </v-col>
             <v-col cols="11" class="mt-n5">
-              <v-text-field v-model="orgItem.title" dense label="Title"></v-text-field>
+              <v-text-field v-model="orgItem.title" density="compact" label="Title"></v-text-field>
             </v-col>
           </v-row>
           <v-row>
             <v-col>
               <v-btn
                 color="primary"
-                small
+                size="small"
                 @click="addOrg()"
-                text
+                variant="text"
                 style="margin-top: 2px"
                 :class="org.length > 0 ? 'mt-n8' : ''"
               >
-                <v-icon left>mdi-plus</v-icon>
+                <v-icon start>mdi-plus</v-icon>
                 Add organization
               </v-btn>
             </v-col>
@@ -57,7 +58,7 @@ export default {
   name: "contact-edit-org",
   props: {
     org: {
-      default: Array,
+      default: () => [],
       type: Array,
     },
   },

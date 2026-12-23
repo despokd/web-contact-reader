@@ -17,13 +17,13 @@
             <v-col>
               <v-btn
                 color="primary"
-                small
+                size="small"
                 @click="addBday()"
-                text
+                variant="text"
                 style="margin-top: 2px"
                 :class="bday.length > 0 ? 'mt-n8' : ''"
               >
-                <v-icon left>mdi-plus</v-icon>
+                <v-icon start>mdi-plus</v-icon>
                 Add birthday
               </v-btn>
             </v-col>
@@ -42,7 +42,7 @@ export default {
   name: "contact-edit-bday",
   props: {
     bday: {
-      default: Array,
+      default: () => [],
       type: Array,
     },
   },

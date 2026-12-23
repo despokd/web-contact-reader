@@ -1,7 +1,4 @@
-import Vue from "vue";
-import VueRouter from "vue-router";
-
-Vue.use(VueRouter);
+import { createRouter, createWebHashHistory } from "vue-router";
 
 const routes = [
   {
@@ -15,14 +12,18 @@ const routes = [
     component: () => import("@/views/Contacts.vue"),
   },
   {
+    path: "/privacy",
+    name: "Privacy",
+    component: () => import("@/views/Privacy.vue"),
+  },
+  {
     path: "/about",
     name: "About",
     component: () => import("@/views/About.vue"),
   },
 ];
 
-const router = new VueRouter({
+export default createRouter({
+  history: createWebHashHistory(),
   routes,
 });
-
-export default router;

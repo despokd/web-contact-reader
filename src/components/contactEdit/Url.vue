@@ -10,7 +10,7 @@
             <v-col :cols="urlItem.url == '' ? 11 : 10">
               <v-text-field
                 v-model="urlItem.url"
-                dense
+                density="compact"
                 :rules="[rules.url]"
                 label="Website"
               ></v-text-field>
@@ -19,23 +19,25 @@
               <v-btn
                 color="primary"
                 icon
+                variant="text"
                 aria-label="Open website"
                 :href="urlItem.url"
                 target="_blank"
                 class="ml-n1"
               >
-                <v-icon small>mdi-link-variant</v-icon>
+                <v-icon size="small">mdi-link-variant</v-icon>
               </v-btn>
             </v-col>
             <v-col cols="1">
               <v-btn
                 color="error"
                 icon
+                variant="text"
                 aria-label="Delete website"
                 @click="deleteUrl(index)"
                 class="ml-n1"
               >
-                <v-icon small>mdi-delete</v-icon>
+                <v-icon size="small">mdi-delete</v-icon>
               </v-btn>
             </v-col>
           </v-row>
@@ -43,13 +45,13 @@
             <v-col>
               <v-btn
                 color="primary"
-                small
+                size="small"
                 @click="addUrl()"
-                text
+                variant="text"
                 style="margin-top: 2px"
                 :class="url.length > 0 ? 'mt-n8' : ''"
               >
-                <v-icon left>mdi-plus</v-icon>
+                <v-icon start>mdi-plus</v-icon>
                 Add website
               </v-btn>
             </v-col>
@@ -67,7 +69,7 @@ export default {
   name: "contact-edit-url",
   props: {
     url: {
-      default: Array,
+      default: () => [],
       type: Array,
     },
   },

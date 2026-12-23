@@ -1,44 +1,38 @@
-import '@mdi/font/css/materialdesignicons.css'
-import Vue from 'vue'
-import Vuetify from 'vuetify/lib'
+import "@mdi/font/css/materialdesignicons.css";
+import "vuetify/styles";
+import { createVuetify } from "vuetify";
+import { en, fr } from "vuetify/locale";
 
-const locales = {
-  en: require('vuetify/es5/locale/en'),
-  fr: require('vuetify/es5/locale/fr')
-}
+const colors = {
+  primary: "#1689E7",
+  accent: "#4CBB99",
+  secondary: "#7BC6FF",
+  success: "#4CAF50",
+  info: "#2196F3",
+  warning: "#FB8C00",
+  error: "#FF5252",
+};
 
-const current = navigator.language.split('-')[0]
-
-Vue.use(Vuetify)
-
-export default new Vuetify({
-  locales,
-  current,
+export default createVuetify({
+  locale: {
+    locale: navigator.language.split("-")[0],
+    fallback: "en",
+    messages: { en, fr },
+  },
+  // keep the underlined inputs of Vuetify 2
+  defaults: {
+    VTextField: { variant: "underlined" },
+    VTextarea: { variant: "underlined" },
+    VSelect: { variant: "underlined" },
+  },
   icons: {
-    iconfont: 'mdi'
+    defaultSet: "mdi",
   },
   theme: {
-    dark: window.matchMedia("(prefers-color-scheme: dark)").matches,
-    default: 'light',
+    defaultTheme: "system",
     themes: {
-      dark: {
-        primary: '#1689E7',
-        accent: '#4CBB99',
-        secondary: '#7BC6FF',
-        success: '#4CAF50',
-        info: '#2196F3',
-        warning: '#FB8C00',
-        error: '#FF5252'
-      },
-      light: {
-        primary: '#1689E7',
-        accent: '#4CBB99',
-        secondary: '#7BC6FF',
-        success: '#4CAF50',
-        info: '#2196F3',
-        warning: '#FB8C00',
-        error: '#FF5252'
-      }
-    }
+      light: { colors },
+      dark: { colors },
+    },
   },
-})
+});

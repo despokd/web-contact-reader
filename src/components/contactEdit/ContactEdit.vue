@@ -1,22 +1,22 @@
 <template>
   <div class="contact-edit">
-    <v-btn icon text @click="dialog = true" aria-label="Edit contact">
+    <v-btn icon variant="text" @click="dialog = true" aria-label="Edit contact">
       <v-icon> mdi-pencil </v-icon>
     </v-btn>
-    <v-btn icon text @click="deleteContact()" aria-label="Delete contact">
+    <v-btn icon variant="text" @click="deleteContact()" aria-label="Delete contact">
       <v-icon> mdi-delete </v-icon>
     </v-btn>
 
     <v-dialog v-model="dialog" max-width="500px" :fullscreen="isMobile">
       <v-card>
         <v-toolbar v-if="isMobile">
-          <v-btn icon @click="dialog = false">
+          <v-btn icon variant="text" @click="dialog = false">
             <v-icon>mdi-close</v-icon>
           </v-btn>
           <v-toolbar-title>{{ cachedContact.name.full }}</v-toolbar-title>
           <v-spacer> </v-spacer>
           <v-btn color="primary" @click="save()">
-            <v-icon left> mdi-content-save </v-icon>Save
+            <v-icon start> mdi-content-save </v-icon>Save
           </v-btn>
         </v-toolbar>
 
@@ -32,18 +32,20 @@
           <EditAdr :adr="cachedContact.adr" />
           <EditUrl :url="cachedContact.url" />
           <EditBday :bday="cachedContact.bday" />
-          <EditNote :note="cachedContact.note" />
+          <EditNote v-model:note="cachedContact.note" />
         </v-card-text>
 
-        <v-card-actions :class="[isMobile, 'pb-3 ']">
-          <v-btn color="error" text :block="isMobile" @click="deleteContact()">
-            <v-icon left> mdi-delete </v-icon>
+        <v-card-actions class="pb-3">
+          <v-btn color="error" variant="text" :block="isMobile" @click="deleteContact()">
+            <v-icon start> mdi-delete </v-icon>
             Delete
           </v-btn>
           <v-spacer v-if="!isMobile"></v-spacer>
-          <v-btn v-if="!isMobile" color="primary" text @click="cancel()"> Cancel </v-btn>
+          <v-btn v-if="!isMobile" color="primary" variant="text" @click="cancel()">
+            Cancel
+          </v-btn>
           <v-btn v-if="!isMobile" color="primary" @click="save()">
-            <v-icon left> mdi-content-save </v-icon>Save
+            <v-icon start> mdi-content-save </v-icon>Save
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -76,12 +78,13 @@ export default {
     EditNote,
   },
   props: {
-    contact: Object,
+    contact: { type: Object, required: true },
     color: {
       type: String,
       default: "#" + ((Math.random() * 0xffffff) << 0).toString(16),
     },
   },
+  emits: ["saved", "deleted"],
   data: () => {
     return {
       dialog: false,
@@ -92,21 +95,24 @@ export default {
     this.setCachedContact();
   },
   computed: {
-    isMobile: () => {
+    isMobile() {
       // show dialog as fullscreen for mobile screens
-      return (
-        Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0) <=
-        960
-      );
+      return this.$vuetify.display.height <= 960;
+    },
+  },
+  watch: {
+    dialog(open) {
+      // start every edit from the current contact, not from a previous unsaved draft
+      if (open) this.setCachedContact();
     },
   },
   methods: {
     setCachedContact() {
-      this.cachedContact = JSON.parse(JSON.stringify(this.contact)); // dirty, but 'this.cachedContact = { ...this.contact };' doesn't worked for cloning
+      this.cachedContact = JSON.parse(JSON.stringify(this.contact));
     },
     save() {
       this.dialog = false;
-      this.$emit("saved", this.cachedContact);
+      this.$emit("saved", JSON.parse(JSON.stringify(this.cachedContact)));
     },
     cancel() {
       this.dialog = false;

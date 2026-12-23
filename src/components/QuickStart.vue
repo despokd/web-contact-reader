@@ -1,15 +1,15 @@
 <template>
-  <v-banner two-line v-model="closed">
-    <v-avatar slot="icon" size="40">
-      <v-icon>mdi-hand-right</v-icon>
-    </v-avatar>
-    {{ $t('quickStart') }}
-    <template v-slot:actions>
-      <v-btn text>
-        {{ $t('createContact') }}
+  <v-banner v-model="open" lines="two">
+    <template #prepend>
+      <v-avatar size="40" icon="mdi-hand-right"></v-avatar>
+    </template>
+    <v-banner-text>{{ $t("quickStart") }}</v-banner-text>
+    <template #actions>
+      <v-btn variant="text">
+        {{ $t("createContact") }}
       </v-btn>
-      <v-btn text>
-        {{ $t('importVcf') }}
+      <v-btn variant="text">
+        {{ $t("importVcf") }}
       </v-btn>
     </template>
   </v-banner>
@@ -17,6 +17,8 @@
 
 <script>
 export default {
-  closed: false,
+  data: () => ({
+    open: true,
+  }),
 };
 </script>

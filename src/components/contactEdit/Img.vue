@@ -3,70 +3,67 @@
     <v-row justify="center">
       <v-col cols="12" class="d-flex justify-center">
         <v-badge
-          offset-x="30"
-          offset-y="20"
+          location="bottom end"
+          offset-x="12"
+          offset-y="12"
           bordered
-          bottom
-          overlap
           color="primary"
           icon="mdi-pencil"
-          tabindex="1"
         >
           <v-avatar
             :color="color"
             size="100"
             class="editImage avatar-gradient"
+            tabindex="0"
+            role="button"
+            aria-label="Edit contact image"
             @click="editImage = !editImage"
+            @keydown.enter="editImage = !editImage"
           >
-            <img
-              v-if="contact.img.length !== 0"
-              :src="img.src"
-              :alt="contact.name.full"
-            />
-            <span v-else class="text-h4 white--text">{{ contact.name.short }}</span>
+            <v-img v-if="img" :src="img.src" :alt="contact.name.full" />
+            <span v-else class="text-headline-medium text-white">{{ contact.name.short }}</span>
           </v-avatar>
         </v-badge>
       </v-col>
       <v-col cols="12" v-if="editImage" class="d-flex justify-center">
-        <v-btn v-if="img !== undefined" text color="error" @click="removeAll()">
-          <v-icon left>mdi-delete</v-icon>Delete
+        <v-btn v-if="img" variant="text" color="error" @click="removeAll()">
+          <v-icon start>mdi-delete</v-icon>Delete
         </v-btn>
-        <v-btn color="primary" @click="uploadImage()"
-          ><v-icon left>mdi-camera</v-icon>Add new</v-btn
-        >
+        <v-btn color="primary" @click="uploadImage()">
+          <v-icon start>mdi-camera</v-icon>Add new
+        </v-btn>
       </v-col>
       <v-col class="d-flex justify-center">
         <p>{{ contact.name.full }}</p>
       </v-col>
     </v-row>
 
-    <v-file-input
-      :id="'contact-edit-img-' + contact.id"
+    <input
+      ref="fileInput"
+      type="file"
       class="d-none"
-      area-hidden="true"
-      label="Upload contact image"
+      aria-hidden="true"
       accept="image/*"
       @change="readFile($event)"
-    >
-    </v-file-input>
+    />
 
-    <v-dialog v-model="openCropper" @click:outside="cancel()">
+    <v-dialog
+      v-model="openCropper"
+      max-width="800px"
+      @after-enter="initCropper()"
+      @after-leave="openCropper || destroyCropper()"
+    >
       <v-card :loading="loading">
         <v-card-title>Crop image</v-card-title>
         <v-card-text>
-          <div class="cropper-wrap">
-            <img
-              :id="'contact-edit-img-crop-' + contact.id"
-              aria-label="Image to be cropped"
-            />
-          </div>
+          <div ref="cropWrap" class="cropper-wrap"></div>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="primary" @click="closeCropping()" text>Cancel</v-btn>
-          <v-btn color="primary" @click="save()"
-            ><v-icon left>mdi-content-save</v-icon>Save</v-btn
-          >
+          <v-btn color="primary" variant="text" @click="closeCropping()">Cancel</v-btn>
+          <v-btn color="primary" variant="flat" :disabled="loading" @click="save()">
+            <v-icon start>mdi-content-save</v-icon>Save
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -82,38 +79,47 @@
   opacity: 0.5;
   cursor: pointer;
 }
+</style>
 
-.cropper-wrap {
-  margin: auto;
-  max-width: 50vw;
-  max-height: 50vh;
-  height: 100%;
-  width: 100%;
-}
-
-.cropper-wrap img {
-  margin: auto;
-}
-
-/* Ensure the size of the image fit the container perfectly */
-.cropper-wrap img {
-  display: block;
-  max-width: 100%;
+<style>
+/* cropper elements are created at runtime, so they can't be styled scoped */
+.cropper-wrap cropper-canvas {
+  height: 50vh;
 }
 </style>
 
 <script>
-import "cropperjs/dist/cropper.css";
 import Cropper from "cropperjs";
 
-// cropper instance
-let cropper;
+// square selection, image locked inside the canvas
+const cropperTemplate = `
+<cropper-canvas>
+  <cropper-image></cropper-image>
+  <cropper-shade hidden></cropper-shade>
+  <cropper-handle action="select" plain></cropper-handle>
+  <cropper-selection initial-coverage="0.8" aspect-ratio="1" movable resizable outlined>
+    <cropper-grid role="grid" bordered covered></cropper-grid>
+    <cropper-crosshair centered></cropper-crosshair>
+    <cropper-handle action="move" theme-color="rgba(255, 255, 255, 0.35)"></cropper-handle>
+    <cropper-handle action="n-resize"></cropper-handle>
+    <cropper-handle action="e-resize"></cropper-handle>
+    <cropper-handle action="s-resize"></cropper-handle>
+    <cropper-handle action="w-resize"></cropper-handle>
+    <cropper-handle action="ne-resize"></cropper-handle>
+    <cropper-handle action="nw-resize"></cropper-handle>
+    <cropper-handle action="se-resize"></cropper-handle>
+    <cropper-handle action="sw-resize"></cropper-handle>
+  </cropper-selection>
+</cropper-canvas>`;
+
+// size of the stored (square) contact image in pixels
+const outputSize = 512;
 
 export default {
   name: "contact-edit-img",
   props: {
-    contact: Object,
-    color: String,
+    contact: { type: Object, required: true },
+    color: { type: String, default: undefined },
   },
   data() {
     return {
@@ -123,47 +129,104 @@ export default {
     };
   },
   computed: {
-    img: function () {
-      return this.contact.img.slice(-1).pop();
+    img() {
+      return this.contact.img.at(-1);
     },
   },
-  mounted() {},
+  created() {
+    // not reactive on purpose: Vue must not proxy the cropper's custom elements
+    this.cropper = null;
+    this.imageSrc = null;
+  },
+  beforeUnmount() {
+    this.destroyCropper();
+  },
   methods: {
     uploadImage() {
-      document.getElementById("contact-edit-img-" + this.contact.id).click();
+      this.$refs.fileInput.click();
       this.editImage = false;
-      this.openCropper = true;
-      this.loading = true;
     },
-    readFile(file) {
-      cropper = new Cropper(
-        document.getElementById("contact-edit-img-crop-" + this.contact.id),
-        {
-          aspectRatio: 1 / 1,
-          background: false,
-          viewMode: 3,
-        }
-      );
+    readFile(event) {
+      const file = event.target.files[0];
+      event.target.value = ""; // allow picking the same file again
+      if (!file) return;
 
-      if (file) {
-        var FR = new FileReader();
-        FR.addEventListener("load", (e) => {
-          cropper.replace(e.target.result);
-          this.loading = false;
-        });
-        FR.readAsDataURL(file);
-      } else {
-        this.closeCropping();
-      }
+      this.destroyCropper();
+      this.loading = true;
+      this.openCropper = true;
+
+      const reader = new FileReader();
+      reader.addEventListener("load", (e) => {
+        this.imageSrc = e.target.result;
+        this.initCropper();
+      });
+      reader.readAsDataURL(file);
+    },
+    // runs once the file is read and the dialog has finished opening, whichever is last;
+    // the selection is measured on screen, so the dialog must not be mid-transition
+    async initCropper() {
+      const wrap = this.$refs.cropWrap;
+      if (!this.imageSrc || !wrap || this.cropper || !this.openCropper) return;
+      if (wrap.closest(".v-overlay__content")?.getAnimations().length) return;
+
+      // a fresh <img> each time: destroy() removes it together with the cropper
+      const image = document.createElement("img");
+      image.alt = "Image to be cropped";
+      image.src = this.imageSrc;
+      wrap.replaceChildren(image);
+      this.cropper = new Cropper(image, { template: cropperTemplate });
+      await this.cropper.getCropperImage().$ready();
+      await new Promise((resolve) => requestAnimationFrame(resolve)); // wait for the image to be laid out
+      this.limitSelectionToImage();
+      this.loading = false;
+    },
+    // keep the selection inside the image (like viewMode 3 in Cropper.js v1)
+    limitSelectionToImage() {
+      const canvas = this.cropper.getCropperCanvas();
+      const image = this.cropper.getCropperImage();
+      const selection = this.cropper.getCropperSelection();
+
+      const imageBounds = () => {
+        const c = canvas.getBoundingClientRect();
+        const i = image.getBoundingClientRect();
+        return { x: i.left - c.left, y: i.top - c.top, width: i.width, height: i.height };
+      };
+      const inside = (rect) => {
+        const b = imageBounds();
+        return (
+          rect.x >= b.x - 1 &&
+          rect.y >= b.y - 1 &&
+          rect.x + rect.width <= b.x + b.width + 1 &&
+          rect.y + rect.height <= b.y + b.height + 1
+        );
+      };
+
+      selection.addEventListener("change", (event) => {
+        if (!inside(event.detail)) event.preventDefault();
+      });
+
+      // start with a centered square covering 80% of the image's shorter side
+      const b = imageBounds();
+      const size = Math.min(b.width, b.height) * 0.8;
+      selection.$change(b.x + (b.width - size) / 2, b.y + (b.height - size) / 2, size, size);
     },
     closeCropping() {
       this.openCropper = false;
-      if (cropper !== undefined) cropper.destroy();
     },
-    save() {
-      let src = cropper.getCroppedCanvas().toDataURL("image/jpeg");
+    destroyCropper() {
+      if (this.cropper) {
+        this.cropper.destroy();
+        this.cropper = null;
+      }
+      this.imageSrc = null;
+    },
+    async save() {
+      const canvas = await this.cropper
+        .getCropperSelection()
+        .$toCanvas({ width: outputSize, height: outputSize });
+      const src = canvas.toDataURL("image/jpeg");
       this.contact.img.push({
-        data: src.slice(23),
+        data: src.slice("data:image/jpeg;base64,".length),
         encoding: "BASE64",
         src: src,
         type: "jpeg",
@@ -171,7 +234,7 @@ export default {
       this.closeCropping();
     },
     removeAll() {
-      this.contact.img = [];
+      this.contact.img.splice(0);
       this.editImage = false;
     },
   },
