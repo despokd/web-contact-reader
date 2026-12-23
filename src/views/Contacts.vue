@@ -391,12 +391,14 @@ export default {
       let note = card.get("note");
       if (note !== undefined) {
         // check for array (from vCard OBJECT)
+        // notes are free text: rejoin the ";"-split parts and undo vCard escaping
+        const noteText = (field) => unescapeText(getFieldData(field).join(";"));
         if (card.get("note")[0] == undefined) {
-          conNew.note = getFieldData(note)[0];
+          conNew.note = noteText(note);
         } else {
           note.forEach((note, index) => {
             if (index > 0) conNew.note += "\n\n";
-            conNew.note += getFieldData(note)[0];
+            conNew.note += noteText(note);
           });
         }
       }
@@ -560,6 +562,15 @@ export default {
         contact.url.forEach((url) => {
           contactCard.add("url", url.url);
         });
+        // birthday
+        contact.bday.forEach((bday) => {
+          const date = toVcfBday(bday.bday);
+          if (date) contactCard.add("bday", date);
+        });
+        // note
+        if (contact.note && contact.note.trim() !== "") {
+          contactCard.add("note", escapeText(contact.note));
+        }
 
         // add to vCards
         cards.push(contactCard);
@@ -633,6 +644,24 @@ async function saveContactDb(savedContact) {
 async function getContactsFromDb() {
   const db = await dbPromise;
   return await db.getAll("contacts");
+}
+
+// vCard (RFC 6350) date: "YYYYMMDD", or "--MMDD" when the year is unknown (stored as 0001)
+function toVcfBday(bdayStr) {
+  const match = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(bdayStr || "");
+  if (!match) return null;
+  return match[1] === "0001" ? `--${match[2]}${match[3]}` : match[1] + match[2] + match[3];
+}
+
+// vCard text escaping (RFC 6350 3.4); the vcf library itself drops raw line breaks
+function escapeText(str) {
+  return str.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+
+function unescapeText(str) {
+  return str.replace(/\\([\\,;nN])/g, (match, char) =>
+    char === "n" || char === "N" ? "\n" : char
+  );
 }
 
 function getFieldData(field) {
