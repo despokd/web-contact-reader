@@ -5,7 +5,8 @@ Contact reader: a static Vue 3 single-page app that imports, edits and exports v
 ## Workflow
 
 - `develope` is the default branch, and every push to it deploys to production (`.github/workflows/deploy.yml` rsyncs `dist/`). Work on a feature branch and open a PR.
-- A change is done when `npm run lint` and `npm run build` both pass and the affected flow works in the browser (`npm run dev`). There is no test suite, so check in the browser: import `examples/Example_german.vcf`, then edit, save and export.
+- A change is done when `npm run lint` and `npm run test:e2e` pass. The Playwright tests in `e2e/` build the app first and use that build; `.github/workflows/ci.yml` runs both on every pull request. Cover new behaviour there, finding elements by role and name. `e2e/app.js` holds the shared steps and fails a test on page errors and on requests to other hosts.
+- `@playwright/test` is pinned: raise it together with the container version in `ci.yml`.
 
 ## Gotchas
 
