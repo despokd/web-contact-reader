@@ -9,13 +9,7 @@ export default {
   save: "Speichern",
   delete: "Löschen",
   theme: { label: "Farbschema", system: "System", dark: "Dunkel", light: "Hell" },
-  pages: { Contacts: "Kontakte", Privacy: "Datenschutz", About: "Über" },
-  about: {
-    text: "Kontakte im Browser lesen: vcf-Dateien importieren und Kontakte verwalten, ohne Konto und ohne installierte App.",
-    github: "Projekt auf GitHub ansehen",
-    privacy: "Datenschutzerklärung",
-    imprint: "Impressum",
-  },
+  pages: { Contacts: "Kontakte", Privacy: "Datenschutz", Imprint: "Impressum" },
   privacy: { general: "Allgemeine Datenschutzerklärung" },
   contacts: {
     empty:

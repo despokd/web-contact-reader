@@ -17,9 +17,14 @@ const routes = [
     component: () => import("@/views/Privacy.vue"),
   },
   {
+    path: "/imprint",
+    name: "Imprint",
+    component: () => import("@/views/Imprint.vue"),
+  },
+  {
+    // the imprint used to be on this page
     path: "/about",
-    name: "About",
-    component: () => import("@/views/About.vue"),
+    redirect: "/imprint",
   },
 ];
 

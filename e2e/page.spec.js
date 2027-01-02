@@ -13,11 +13,11 @@ test("moves title and focus with the page", async ({ app, page }) => {
 });
 
 test("skips to the content without leaving the page", async ({ app, page }) => {
-  await page.goto("/#/about");
+  await page.goto("/#/imprint");
   await page.locator('a[href="#main"]').focus();
   await page.keyboard.press("Enter");
   await expect(app.page.getByRole("main")).toBeFocused();
-  await expect(page).toHaveURL(/#\/about$/);
+  await expect(page).toHaveURL(/#\/imprint$/);
 });
 
 test("remembers the theme", async ({ app, page }) => {
@@ -39,4 +39,18 @@ test("fits a narrow window", async ({ app, page }) => {
   await app.rows.getByRole("button", { name: /^Edit/ }).click();
   await expect(app.editor).toBeVisible();
   expect(await overflow(app.editor)).toBe(0);
+});
+
+test("links to the code and keeps old links to the imprint", async ({ app, page }) => {
+  const menu = app.page.getByRole("navigation", { name: "Main" });
+  await expect(menu.getByRole("link", { name: /^GitHub/ })).toHaveAttribute(
+    "href",
+    "https://github.com/despokd/web-contact-reader",
+  );
+  await page.goto("/#/about");
+  await expect(page).toHaveURL(/#\/imprint$/);
+  await expect(menu.getByRole("link", { name: "Imprint" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
