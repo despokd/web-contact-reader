@@ -23,7 +23,7 @@ test("skips to the content without leaving the page", async ({ app, page }) => {
 test("remembers the theme", async ({ app, page }) => {
   const root = app.page.locator("html");
   for (const theme of ["light", "dark"]) {
-    await page.getByRole("banner").getByRole("combobox").selectOption(theme);
+    await page.getByLabel("Theme").selectOption(theme);
     await page.reload();
     await expect(root).toHaveAttribute("data-theme", theme);
   }

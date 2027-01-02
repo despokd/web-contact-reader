@@ -4,7 +4,9 @@
       <Avatar :src="img?.src" :initials="contact.name.short" alt="" size="small" />
     </template>
     <template #title>{{ contact.name.full }}</template>
-    <template v-if="org" #meta>{{ [org.org, org.title].filter(Boolean).join(", ") }}</template>
+    <template v-if="org" #meta>{{
+      [org.org, org.title].filter(Boolean).join(", ")
+    }}</template>
     <span class="detail">
       <Link v-if="tel" :href="'tel:' + tel.replace(/\s/g, '')">{{ tel }}</Link>
     </span>
@@ -15,12 +17,16 @@
       <IconButton
         :id="'edit-' + contact.id"
         variant="quiet"
-        :label="'Edit ' + name"
+        :label="$t('contacts.edit', { name })"
         @click="$emit('edit')"
       >
         <AppIcon name="edit" />
       </IconButton>
-      <IconButton variant="quiet" :label="'Delete ' + name" @click="$emit('delete')">
+      <IconButton
+        variant="quiet"
+        :label="$t('contacts.delete', { name })"
+        @click="$emit('delete')"
+      >
         <AppIcon name="delete" />
       </IconButton>
     </template>
@@ -49,7 +55,7 @@ export default {
   emits: ["edit", "delete"],
   computed: {
     name() {
-      return this.contact.name.full || "contact without a name";
+      return this.contact.name.full || this.$t("contacts.unnamed");
     },
     img() {
       return this.contact.img.at(-1);

@@ -1,7 +1,8 @@
 <template>
   <Modal
     :open="open"
-    :heading="draft.name.full || 'New contact'"
+    :heading="draft.name.full || $t('edit.new')"
+    :close-label="$t('close')"
     size="large"
     @update:open="cancel()"
   >
@@ -24,19 +25,19 @@
         class="delete"
         @click="$emit('deleted', contact)"
       >
-        Delete
+        {{ $t("delete") }}
       </Button>
-      <Button variant="secondary" @click="cancel()">Cancel</Button>
-      <Button type="submit" :form="formId">Save</Button>
+      <Button variant="secondary" @click="cancel()">{{ $t("cancel") }}</Button>
+      <Button type="submit" :form="formId">{{ $t("save") }}</Button>
     </template>
   </Modal>
 
   <ConfirmDialog
     :open="askDiscard"
-    heading="Discard changes?"
-    text="What you changed in this contact is not saved yet."
-    confirm-label="Discard changes"
-    cancel-label="Keep editing"
+    :heading="$t('question.discard')"
+    :text="$t('question.discardText')"
+    :confirm-label="$t('question.discardConfirm')"
+    :cancel-label="$t('question.discardCancel')"
     @cancel="askDiscard = false"
     @confirm="close()"
   />

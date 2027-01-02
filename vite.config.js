@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
+import directusTexts from "./directus-texts.js";
 
 // KD's theme script runs in the head, so a stored theme applies before the first paint
 const themeInit = {
@@ -19,7 +20,7 @@ const themeInit = {
 };
 
 export default defineConfig({
-  plugins: [vue(), themeInit],
+  plugins: [vue(), themeInit, directusTexts()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

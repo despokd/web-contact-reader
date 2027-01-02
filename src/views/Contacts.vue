@@ -1,6 +1,6 @@
 <template>
   <div class="contacts">
-    <Title ref="title" :level="1" tabindex="-1">Contacts</Title>
+    <Title ref="title" :level="1" tabindex="-1">{{ $t("pages.Contacts") }}</Title>
 
     <ul v-if="contacts.length > 0" class="contacts__list">
       <li v-for="contact in contacts" :key="contact.id">
@@ -12,29 +12,29 @@
       </li>
     </ul>
     <div v-else-if="loaded" class="contacts__empty">
-      <p>No contacts yet. Create one or import a .vcf-file. Everything stays in your browser.</p>
+      <p>{{ $t("contacts.empty") }}</p>
       <Button size="large" @click="newContact()">
         <template #leading><AppIcon name="add" /></template>
-        Create a new contact
+        {{ $t("contacts.createFirst") }}
       </Button>
     </div>
 
-    <ActionMenu label="Manage contacts">
+    <ActionMenu :label="$t('contacts.manage')">
       <Button full-width variant="secondary" @click="newContact()">
         <template #leading><AppIcon name="person" /></template>
-        Create contact
+        {{ $t("contacts.create") }}
       </Button>
       <Button full-width variant="secondary" @click="exportContacts()">
         <template #leading><AppIcon name="export" /></template>
-        Export all
+        {{ $t("contacts.export") }}
       </Button>
       <Button full-width variant="secondary" @click="openFileInput()">
         <template #leading><AppIcon name="import" /></template>
-        Import contacts
+        {{ $t("contacts.import") }}
       </Button>
       <Button full-width variant="danger" @click="askDeleteAll = true">
         <template #leading><AppIcon name="delete" /></template>
-        Delete all
+        {{ $t("contacts.deleteAll") }}
       </Button>
     </ActionMenu>
 
@@ -56,22 +56,26 @@
 
     <ConfirmDialog
       :open="contactToDelete !== null"
-      heading="Delete contact?"
-      :text="`${contactToDelete?.name.full || 'This contact'} will be deleted from this browser. This cannot be undone.`"
-      confirm-label="Delete contact"
+      :heading="$t('question.delete')"
+      :text="
+        $t('question.deleteText', {
+          name: contactToDelete?.name.full || $t('question.deleteUnnamed'),
+        })
+      "
+      :confirm-label="$t('question.deleteConfirm')"
       @cancel="contactToDelete = null"
       @confirm="deleteContact(contactToDelete)"
     />
     <ConfirmDialog
       :open="askDeleteAll"
-      heading="Delete all contacts?"
-      :text="`All contacts (${contacts.length}) will be deleted from this browser. Without an export they are lost.`"
-      confirm-label="Delete all contacts"
+      :heading="$t('question.deleteAll')"
+      :text="$t('question.deleteAllText', { count: contacts.length })"
+      :confirm-label="$t('question.deleteAllConfirm')"
       @cancel="askDeleteAll = false"
       @confirm="deleteAllContacts()"
     />
 
-    <Toast v-model:open="snackbar.open" :message="snackbar.text" />
+    <Toast v-model:open="snackbar.open" :message="snackbar.text" :close-label="$t('close')" />
   </div>
 </template>
 
@@ -165,14 +169,14 @@ export default {
 
       // Browser is not compatible
       if (!window.FileReader) {
-        this.snackbar.text = "Browser is not compatible";
+        this.snackbar.text = this.$t("message.incompatible");
         this.snackbar.open = true;
         return;
       }
 
       // discard if no files given
       if (!file) {
-        this.snackbar.text = "No files given";
+        this.snackbar.text = this.$t("message.noFile");
         this.snackbar.open = true;
         return;
       }
@@ -189,7 +193,7 @@ export default {
           cards = vCard.parse(vcfFile);
         } catch (error) {
           console.error(error);
-          this.snackbar.text = "Could not read .vcf-file";
+          this.snackbar.text = this.$t("message.unreadable");
           this.snackbar.open = true;
           return;
         }
@@ -449,8 +453,8 @@ export default {
       this.focusTitle();
 
       // show feedback
-      let name = contact.name.full || "Contact";
-      this.snackbar.text = name + " deleted";
+      let name = contact.name.full || this.$t("message.contact");
+      this.snackbar.text = this.$t("message.deleted", { name });
       this.snackbar.open = true;
     },
     async deleteAllContacts() {
@@ -462,7 +466,7 @@ export default {
       this.askDeleteAll = false;
 
       // show feedback
-      this.snackbar.text = "All contacts deleted";
+      this.snackbar.text = this.$t("message.allDeleted");
       this.snackbar.open = true;
     },
     newContact() {
@@ -495,7 +499,9 @@ export default {
       }
 
       // show feedback
-      this.snackbar.text = updatedContact.name.full + " saved";
+      this.snackbar.text = this.$t("message.saved", {
+        name: updatedContact.name.full || this.$t("message.contact"),
+      });
       this.snackbar.open = true;
     },
     getContactIndex(id) {
@@ -597,7 +603,7 @@ export default {
       document.body.removeChild(anchor);
 
       // show feedback
-      this.snackbar.text = ".vcf created";
+      this.snackbar.text = this.$t("message.exported");
       this.snackbar.open = true;
     },
   },

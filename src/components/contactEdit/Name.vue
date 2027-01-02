@@ -1,16 +1,32 @@
 <template>
-  <FieldGroup label="Name" @input="getNameCombinations()">
+  <FieldGroup :label="$t('name.label')" @input="getNameCombinations()">
     <template #leading><AppIcon name="person" /></template>
     <div class="fields">
-      <TextField v-if="isExpanded" v-model:value="name.prefix" label="Prefix" />
-      <TextField v-model:value="name.forename" label="Forename" />
-      <TextField v-if="isExpanded" v-model:value="name.middlenames" label="Middle names" />
-      <TextField v-model:value="name.surname" label="Surname" />
-      <TextField v-if="isExpanded" v-model:value="name.suffix" label="Suffix" />
+      <TextField
+        v-if="isExpanded"
+        v-model:value="name.prefix"
+        :label="$t('name.prefix')"
+      />
+      <TextField v-model:value="name.forename" :label="$t('name.forename')" />
+      <TextField
+        v-if="isExpanded"
+        v-model:value="name.middlenames"
+        :label="$t('name.middlenames')"
+      />
+      <TextField v-model:value="name.surname" :label="$t('name.surname')" />
+      <TextField
+        v-if="isExpanded"
+        v-model:value="name.suffix"
+        :label="$t('name.suffix')"
+      />
     </div>
     <template #actions>
-      <Button variant="quiet" :aria-expanded="isExpanded" @click="isExpanded = !isExpanded">
-        Detailed name
+      <Button
+        variant="quiet"
+        :aria-expanded="isExpanded"
+        @click="isExpanded = !isExpanded"
+      >
+        {{ $t("name.more") }}
       </Button>
     </template>
   </FieldGroup>
