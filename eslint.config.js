@@ -15,6 +15,8 @@ export default [
     rules: {
       // edit components intentionally mutate the nested contact copy they receive
       "vue/no-mutating-props": ["error", { shallowOnly: true }],
+      // KD's components are called Button, Link, ...; templates tell them from HTML by the capital
+      "vue/no-reserved-component-names": "off",
     },
   },
   {

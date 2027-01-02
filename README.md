@@ -36,6 +36,13 @@ npm run preview
 npm run lint
 ```
 
+### Tests the production build in a browser
+
+```shell
+npx playwright install chromium
+npm run test:e2e
+```
+
 ### Customize configuration
 
 See the [Vite configuration reference](https://vite.dev/config/).

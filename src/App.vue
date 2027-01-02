@@ -1,94 +1,55 @@
 <template>
-  <v-app id="inspire">
-    <v-navigation-drawer v-model="drawer">
-      <template #prepend>
-        <v-list-item
-          lines="two"
-          prepend-avatar="/img/logo/logo-small-color.png"
-          subtitle="No accounts or apps"
-        >
-          <template #title>
-            <span class="title text-title-large">Contact reader</span>
-          </template>
-        </v-list-item>
-      </template>
+  <AppHeader home-href="#/contacts" @click="skipToContent">
+    <img src="/img/logo/logo-small-color.png" alt="" class="logo" />
+    Contact reader
+    <template #navigation>
+      <Link
+        v-for="name in pages"
+        :key="name"
+        :href="$router.resolve({ name }).href"
+        :current="$route.name === name"
+        standalone
+        >{{ name }}</Link
+      >
+    </template>
+    <template #actions>
+      <ThemeSwitch variant="dropdown" minimal />
+    </template>
+  </AppHeader>
 
-      <v-divider></v-divider>
-
-      <v-list density="compact" nav>
-        <v-list-item
-          v-for="item in items"
-          :key="item.title"
-          :to="item.to"
-          :prepend-icon="item.icon"
-          :title="item.title"
-        ></v-list-item>
-      </v-list>
-    </v-navigation-drawer>
-
-    <v-app-bar>
-      <v-app-bar-nav-icon
-        aria-label="Toggle navigation"
-        @click="drawer = !drawer"
-      ></v-app-bar-nav-icon>
-
-      <v-app-bar-title>{{ $route.name }}</v-app-bar-title>
-    </v-app-bar>
-
-    <v-main>
-      <v-container fluid>
-        <router-view></router-view>
-      </v-container>
-    </v-main>
-  </v-app>
+  <main id="main" ref="main" tabindex="-1">
+    <router-view></router-view>
+  </main>
 </template>
 
-<style>
-.title {
-  text-transform: capitalize;
-}
-
-/* legal texts (About, Privacy) rendered from src/views/legal.js */
-.legal h2 {
-  margin-top: 1.5em;
-}
-.legal h3,
-.legal h4 {
-  margin-top: 1em;
-}
-.legal p,
-.legal ul,
-.legal dl {
-  margin-bottom: 0.75em;
-}
-.legal ul {
-  padding-left: 1.5em;
-}
-.legal dt {
-  font-weight: bold;
-}
-.legal dd {
-  margin-left: 1.5em;
+<style scoped>
+.logo {
+  height: 2.25rem;
 }
 </style>
 
 <script>
+import { AppHeader, Link, ThemeSwitch } from "@despokd/kd-design-system-vue";
+
 export default {
+  components: { AppHeader, Link, ThemeSwitch },
   data: () => ({
-    drawer: null,
-    items: [
-      { title: "Contacts", icon: "mdi-contacts", to: { name: "Contacts" } },
-      {
-        title: "Privacy",
-        icon: "mdi-shield-account-outline",
-        to: { name: "Privacy" },
-      },
-      {
-        title: "About",
-        icon: "mdi-information-outline",
-        to: { name: "About" },
-      },
-    ],
+    pages: ["Contacts", "Privacy", "About"],
   }),
+  watch: {
+    "$route.name"(name, previous) {
+      document.title = `${name} · Contact Reader`;
+      // a page change is silent for screen readers unless the focus moves
+      if (previous) this.$refs.main.focus();
+    },
+  },
+  methods: {
+    // the router uses the hash, so "#main" would count as a page
+    skipToContent(event) {
+      if (!event.target.closest('a[href="#main"]')) return;
+      event.preventDefault();
+      this.$refs.main.focus();
+    },
+  },
 };
 </script>

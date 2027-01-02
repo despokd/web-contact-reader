@@ -74,7 +74,7 @@ export const appPrivacy = `
 <p>All contacts you import, create or edit are stored only in your browser's local database (IndexedDB) on your device. They are never uploaded to me or to any third party: there is no account, no sync and no server-side storage. Importing and exporting .vcf files happens locally as well.</p>
 <p>The data stays in your browser until you delete it, either in the app ("Delete all" or deleting single contacts) or by clearing this website's data in your browser settings. Because I never receive your contacts, I cannot view, correct, export or delete them for you; you control them directly.</p>
 <h3>No cookies, no tracking</h3>
-<p>This app sets no cookies and uses no analytics, tracking or advertising services. Fonts and icons are delivered from this website, not from third-party servers.</p>
+<p>This app sets no cookies and uses no analytics, tracking or advertising services. If you choose a dark or light theme, your browser remembers it in its local storage on your device. Fonts and icons are delivered from this website, not from third-party servers.</p>
 <h3>Server log files</h3>
 <p>When you open the app, the web server hosting it automatically records technical access data that your browser transmits: IP address, date and time of the request, requested file, referrer URL, browser type and version, and operating system. This data is processed on the basis of Article 6(1)(f) GDPR, my legitimate interest in delivering the website securely and without errors. It is not merged with other data sources.</p>
 <h3>External content you choose to open</h3>

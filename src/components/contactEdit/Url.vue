@@ -1,98 +1,53 @@
 <template>
-  <div class="contact-edit-url">
-    <v-row>
-      <v-col cols="1">
-        <SectionIcon section="Website" icon="mdi-web" />
-      </v-col>
-      <v-col cols="11">
-        <v-container>
-          <v-row v-for="(urlItem, index) in url" :key="index">
-            <v-col :cols="urlItem.url == '' ? 11 : 10">
-              <v-text-field
-                v-model="urlItem.url"
-                density="compact"
-                :rules="[rules.url]"
-                label="Website"
-              ></v-text-field>
-            </v-col>
-            <v-col v-if="urlItem.url != ''" cols="1">
-              <v-btn
-                color="primary"
-                icon
-                variant="text"
-                aria-label="Open website"
-                :href="urlItem.url"
-                target="_blank"
-                class="ml-n1"
-              >
-                <v-icon size="small">mdi-link-variant</v-icon>
-              </v-btn>
-            </v-col>
-            <v-col cols="1">
-              <v-btn
-                color="error"
-                icon
-                variant="text"
-                aria-label="Delete website"
-                @click="deleteUrl(index)"
-                class="ml-n1"
-              >
-                <v-icon size="small">mdi-delete</v-icon>
-              </v-btn>
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col>
-              <v-btn
-                color="primary"
-                size="small"
-                @click="addUrl()"
-                variant="text"
-                style="margin-top: 2px"
-                :class="url.length > 0 ? 'mt-n8' : ''"
-              >
-                <v-icon start>mdi-plus</v-icon>
-                Add website
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-container>
-      </v-col>
-    </v-row>
-  </div>
+  <EntryGroup
+    label="Website"
+    noun="website"
+    icon="web"
+    :entries="url"
+    @add="url.push({ url: 'https://' })"
+    @remove="url.splice($event, 1)"
+  >
+    <template #default="{ entry }">
+      <CheckedField
+        v-model:value="entry.url"
+        label="Website"
+        inputmode="url"
+        :pattern="pattern"
+        message="Enter an address that starts with https:// or http://."
+      />
+    </template>
+    <template #actions="{ entry }">
+      <IconButton
+        v-if="pattern.test(entry.url)"
+        variant="quiet"
+        label="Open website in a new tab"
+        :href="entry.url"
+        target="_blank"
+        rel="noopener"
+      >
+        <AppIcon name="open" />
+      </IconButton>
+    </template>
+  </EntryGroup>
 </template>
 
 <script>
-import SectionIcon from "@/components/contactEdit/helper/SectionIcon.vue";
+import { IconButton } from "@despokd/kd-design-system-vue";
+import AppIcon from "@/components/AppIcon.vue";
+import CheckedField from "@/components/contactEdit/helper/CheckedField.vue";
+import EntryGroup from "@/components/contactEdit/helper/EntryGroup.vue";
+
+const pattern = /^(https?):\/\/[^\s$.?#].[^\s]*$/;
 
 export default {
   name: "contact-edit-url",
+  components: { AppIcon, CheckedField, EntryGroup, IconButton },
   props: {
     url: {
       default: () => [],
       type: Array,
     },
   },
-  components: {
-    SectionIcon,
-  },
-  data: () => {
-    return {
-      rules: {
-        url: (value) => {
-          const pattern = /^(https?):\/\/[^\s$.?#].[^\s]*$/;
-          return pattern.test(value) || "Invalid url.";
-        },
-      },
-    };
-  },
-  methods: {
-    addUrl() {
-      this.url.push({ url: "https://" });
-    },
-    deleteUrl(index) {
-      this.url.splice(index, 1);
-    },
-  },
+  data: () => ({ pattern }),
 };
 </script>
