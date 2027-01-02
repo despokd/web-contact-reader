@@ -1,5 +1,7 @@
 const DIRECTUS_URL = "https://directus.kdomaratius.de";
 const PREFIX = "virtual:directus/";
+/** Texts that stand below a heading of their page. */
+const nested = ["privacy_policy"];
 const languages = { en: "en-GB", de: "de-DE" };
 
 /**
@@ -25,16 +27,17 @@ export default function directusTexts() {
           field
         ];
         if (!html) throw new Error(`Directus has no "${field}" text for ${code}`);
-        return [language, nest(html)];
+        return [language, nested.includes(field) ? nest(html) : body(html)];
       });
       return `export default ${JSON.stringify(Object.fromEntries(texts))}`;
     },
   };
 }
 
-/** The pages have their own title and heading, so the text starts one level below them. */
+/** The pages have their own title. */
+const body = (html) =>
+  html.replace(/<h1\b[^>]*>.*?<\/h1>/gs, "").replace(/<p>\s*<\/p>/g, "");
+
+/** Headings one level lower. */
 const nest = (html) =>
-  html
-    .replace(/<h1\b[^>]*>.*?<\/h1>/gs, "")
-    .replace(/(<\/?h)([2-5])\b/g, (_, tag, level) => tag + (Number(level) + 1))
-    .replace(/<p>\s*<\/p>/g, "");
+  body(html).replace(/(<\/?h)([2-5])\b/g, (_, tag, level) => tag + (Number(level) + 1));

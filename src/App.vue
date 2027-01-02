@@ -16,6 +16,13 @@
         standalone
         >{{ $t(`pages.${name}`) }}</Link
       >
+      <Link
+        href="https://github.com/despokd/web-contact-reader"
+        target="_blank"
+        :new-tab-label="$t('newTab')"
+        standalone
+        >GitHub</Link
+      >
     </template>
     <template #actions>
       <LanguageSwitch />
@@ -50,7 +57,7 @@ import LanguageSwitch from "@/components/LanguageSwitch.vue";
 export default {
   components: { AppHeader, LanguageSwitch, Link, ThemeSwitch },
   data: () => ({
-    pages: ["Contacts", "Privacy", "About"],
+    pages: ["Contacts", "Privacy", "Imprint"],
   }),
   computed: {
     title() {

@@ -42,15 +42,15 @@ test("shows the legal texts in both languages", async ({ app, page }) => {
   const main = app.page.getByRole("main");
   const heading = (name, level) =>
     main.getByRole("heading", { name, level, exact: true });
-  await page.goto("/#/about");
-  await expect(heading("Imprint", 2)).toBeVisible();
-  await expect(heading("Contact", 3)).toBeVisible();
+  await page.goto("/#/imprint");
+  await expect(heading("Imprint", 1)).toBeVisible();
+  await expect(heading("Contact", 2)).toBeVisible();
   await expect(main).toContainText("contact@kdomaratius.de");
   await german(page);
-  await expect(heading("Impressum", 2)).toBeVisible();
-  await expect(heading("Kontakt", 3)).toBeVisible();
+  await expect(heading("Impressum", 1)).toBeVisible();
+  await expect(heading("Kontakt", 2)).toBeVisible();
 
-  await main.getByRole("link", { name: "Datenschutzerklärung" }).click();
+  await page.getByRole("link", { name: "Datenschutz", exact: true }).click();
   await expect(heading("Ihre Kontakte bleiben auf Ihrem Gerät", 3)).toBeVisible();
   await expect(heading("2. Hosting", 3)).toBeVisible();
   await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);

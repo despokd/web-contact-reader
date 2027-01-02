@@ -11,13 +11,7 @@ export default {
   delete: "Delete",
   theme: { label: "Theme", system: "System", dark: "Dark", light: "Light" },
   // by route name
-  pages: { Contacts: "Contacts", Privacy: "Privacy", About: "About" },
-  about: {
-    text: "Web based contact reader. Import with vcf-files and manage your contacts without accounts or native app.",
-    github: "View project on GitHub",
-    privacy: "Privacy policy",
-    imprint: "Imprint",
-  },
+  pages: { Contacts: "Contacts", Privacy: "Privacy", Imprint: "Imprint" },
   privacy: { general: "General privacy policy" },
   contacts: {
     empty:
