@@ -1,5 +1,15 @@
 <template>
   <div class="text-page">
+    <Breadcrumb
+      :label="$t('breadcrumb')"
+      :items="[
+        {
+          label: $t('pages.Contacts'),
+          href: $router.resolve({ name: 'Contacts' }).href,
+        },
+        { label: $t('pages.Privacy') },
+      ]"
+    />
     <Title :level="1">{{ $t("pages.Privacy") }}</Title>
     <Article>
       <h2>{{ $t("appName") }}</h2>
@@ -14,12 +24,12 @@
 </template>
 
 <script>
-import { Article, Title } from "@despokd/kd-design-system-vue";
+import { Article, Breadcrumb, Title } from "@despokd/kd-design-system-vue";
 import privacyPolicy from "virtual:directus/privacy_policy";
 import { appPrivacy } from "./legal.js";
 
 export default {
-  components: { Article, Title },
+  components: { Article, Breadcrumb, Title },
   data: () => ({
     appPrivacy,
     privacyPolicy,

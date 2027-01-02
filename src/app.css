@@ -1,17 +1,11 @@
 /* Layout only: everything visible comes from KD */
-body {
-  margin: 0;
-}
-
 main {
-  box-sizing: border-box;
   max-width: 75rem;
   margin-inline: auto;
   padding: var(--kd-space-4) var(--kd-space-3) var(--kd-space-5);
 }
 
-/* Gets the focus after a page change, without being a control */
-main:focus,
+/* Gets the focus after a contact is deleted, without being a control */
 h1:focus {
   outline: none;
 }

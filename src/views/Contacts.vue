@@ -83,11 +83,8 @@
 .contacts {
   display: grid;
   gap: var(--kd-space-4);
-  /* keeps the last contact clear of the action menu */
-  padding-block-end: var(--kd-space-5);
 }
 .contacts__list {
-  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -95,9 +92,6 @@
   display: grid;
   justify-items: start;
   gap: var(--kd-space-3);
-}
-.contacts__empty p {
-  margin: 0;
 }
 </style>
 
