@@ -11,7 +11,21 @@ export default {
   delete: "Delete",
   theme: { label: "Theme", system: "System", dark: "Dark", light: "Light" },
   // by route name
-  pages: { Contacts: "Contacts", Privacy: "Privacy", Imprint: "Imprint" },
+  pages: {
+    Contacts: "Contacts",
+    Privacy: "Privacy",
+    Imprint: "Imprint",
+    NotFound: "Page not found",
+  },
+  notFound: {
+    text: "This address does not exist, or no longer does.",
+    home: "Go to the contacts",
+  },
+  breadcrumb: "Breadcrumb",
+  inspiration: {
+    text: "Design inspired by the anime series",
+    href: "https://en.wikipedia.org/wiki/Neon_Genesis_Evangelion",
+  },
   privacy: { general: "General privacy policy" },
   contacts: {
     empty:

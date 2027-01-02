@@ -1,5 +1,7 @@
+import "@despokd/kd-design-system/reset.css";
 import "@despokd/kd-design-system/base.css";
 import "@despokd/kd-design-system/fonts.css";
+import "@despokd/kd-design-system/print.css";
 import "./app.css";
 import { createApp } from "vue";
 import App from "./App.vue";

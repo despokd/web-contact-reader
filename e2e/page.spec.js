@@ -54,3 +54,21 @@ test("links to the code and keeps old links to the imprint", async ({ app, page 
     "page",
   );
 });
+
+test("leads back from an unknown address", async ({ app, page }) => {
+  await page.goto("/404.html");
+  await expect(page).toHaveTitle("Page not found · Contact Reader");
+  await expect(app.page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  await page.getByRole("link", { name: "Go to the contacts" }).click();
+  await expect(page).toHaveURL(/\/#\/contacts$/);
+});
+
+test("shows the way back on the imprint and the privacy policy", async ({ app, page }) => {
+  for (const name of ["Imprint", "Privacy"]) {
+    await page.goto(`/#/${name.toLowerCase()}`);
+    const path = app.page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(path.locator("[aria-current=page]")).toHaveText(name);
+    await path.getByRole("link", { name: "Contacts" }).click();
+    await expect(page).toHaveURL(/#\/contacts$/);
+  }
+});

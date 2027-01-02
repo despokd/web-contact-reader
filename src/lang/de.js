@@ -9,7 +9,21 @@ export default {
   save: "Speichern",
   delete: "Löschen",
   theme: { label: "Farbschema", system: "System", dark: "Dunkel", light: "Hell" },
-  pages: { Contacts: "Kontakte", Privacy: "Datenschutz", Imprint: "Impressum" },
+  pages: {
+    Contacts: "Kontakte",
+    Privacy: "Datenschutz",
+    Imprint: "Impressum",
+    NotFound: "Seite nicht gefunden",
+  },
+  notFound: {
+    text: "Diese Adresse gibt es nicht oder nicht mehr.",
+    home: "Zu den Kontakten",
+  },
+  breadcrumb: "Navigationspfad",
+  inspiration: {
+    text: "Gestaltung inspiriert von der Anime-Serie",
+    href: "https://de.wikipedia.org/wiki/Neon_Genesis_Evangelion",
+  },
   privacy: { general: "Allgemeine Datenschutzerklärung" },
   contacts: {
     empty:

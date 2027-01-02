@@ -26,7 +26,18 @@ const routes = [
     path: "/about",
     redirect: "/imprint",
   },
+  {
+    path: "/:path(.*)*",
+    name: "NotFound",
+    component: () => import("@/views/NotFound.vue"),
+  },
 ];
+
+// The server may answer an unknown address with this page. The router reads only
+// the hash, so the path moves there and ends at the page or at the 404 page.
+if (!["/", "/index.html"].includes(location.pathname)) {
+  history.replaceState(null, "", `/#${location.pathname}`);
+}
 
 export default createRouter({
   history: createWebHashHistory(),
