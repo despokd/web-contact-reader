@@ -1,7 +1,12 @@
 <template>
-  <AppHeader home-href="#/contacts" @click="skipToContent">
+  <AppHeader
+    home-href="#/contacts"
+    :skip-label="$t('skip')"
+    :navigation-label="$t('navigation')"
+    @click="skipToContent"
+  >
     <img src="/img/logo/logo-small-color.png" alt="" class="logo" />
-    Contact reader
+    {{ $t("appName") }}
     <template #navigation>
       <Link
         v-for="name in pages"
@@ -9,11 +14,21 @@
         :href="$router.resolve({ name }).href"
         :current="$route.name === name"
         standalone
-        >{{ name }}</Link
+        >{{ $t(`pages.${name}`) }}</Link
       >
     </template>
     <template #actions>
-      <ThemeSwitch variant="dropdown" minimal />
+      <LanguageSwitch />
+      <ThemeSwitch
+        :label="$t('theme.label')"
+        :labels="{
+          system: $t('theme.system'),
+          dark: $t('theme.dark'),
+          light: $t('theme.light'),
+        }"
+        variant="dropdown"
+        minimal
+      />
     </template>
   </AppHeader>
 
@@ -30,15 +45,25 @@
 
 <script>
 import { AppHeader, Link, ThemeSwitch } from "@despokd/kd-design-system-vue";
+import LanguageSwitch from "@/components/LanguageSwitch.vue";
 
 export default {
-  components: { AppHeader, Link, ThemeSwitch },
+  components: { AppHeader, LanguageSwitch, Link, ThemeSwitch },
   data: () => ({
     pages: ["Contacts", "Privacy", "About"],
   }),
+  computed: {
+    title() {
+      return (
+        this.$route.name && `${this.$t(`pages.${this.$route.name}`)} · Contact Reader`
+      );
+    },
+  },
   watch: {
+    title(title) {
+      if (title) document.title = title;
+    },
     "$route.name"(name, previous) {
-      document.title = `${name} · Contact Reader`;
       // a page change is silent for screen readers unless the focus moves
       if (previous) this.$refs.main.focus();
     },

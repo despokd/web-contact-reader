@@ -1,7 +1,7 @@
 <template>
   <EntryGroup
-    label="Website"
-    noun="website"
+    :label="$t('url.label')"
+    :noun="$t('url.noun')"
     icon="web"
     :entries="url"
     @add="url.push({ url: 'https://' })"
@@ -10,17 +10,17 @@
     <template #default="{ entry }">
       <CheckedField
         v-model:value="entry.url"
-        label="Website"
+        :label="$t('url.field')"
         inputmode="url"
         :pattern="pattern"
-        message="Enter an address that starts with https:// or http://."
+        :message="$t('url.error')"
       />
     </template>
     <template #actions="{ entry }">
       <IconButton
         v-if="pattern.test(entry.url)"
         variant="quiet"
-        label="Open website in a new tab"
+        :label="$t('url.open')"
         :href="entry.url"
         target="_blank"
         rel="noopener"

@@ -4,19 +4,33 @@
     <div class="image__buttons">
       <Button variant="secondary" @click="$refs.fileInput.click()">
         <template #leading><AppIcon name="camera" /></template>
-        {{ img ? "Change image" : "Add image" }}
+        {{ $t(img ? "image.change" : "image.add") }}
       </Button>
-      <Button v-if="img" variant="quiet" @click="removeAll()">Delete image</Button>
+      <Button v-if="img" variant="quiet" @click="removeAll()">{{
+        $t("image.delete")
+      }}</Button>
     </div>
 
-    <input ref="fileInput" type="file" hidden accept="image/*" @change="readFile($event)" />
+    <input
+      ref="fileInput"
+      type="file"
+      hidden
+      accept="image/*"
+      @change="readFile($event)"
+    />
 
-    <Modal :open="openCropper" heading="Crop image" size="large" @update:open="closeCropping()">
-      <Loading v-if="loading" label="Loading image" />
+    <Modal
+      :open="openCropper"
+      :heading="$t('image.crop')"
+      :close-label="$t('close')"
+      size="large"
+      @update:open="closeCropping()"
+    >
+      <Loading v-if="loading" :label="$t('image.loading')" />
       <div ref="cropWrap" class="cropper-wrap"></div>
       <template #actions>
-        <Button variant="secondary" @click="closeCropping()">Cancel</Button>
-        <Button :disabled="loading" @click="save()">Save image</Button>
+        <Button variant="secondary" @click="closeCropping()">{{ $t("cancel") }}</Button>
+        <Button :disabled="loading" @click="save()">{{ $t("image.save") }}</Button>
       </template>
     </Modal>
   </div>
@@ -160,7 +174,12 @@ export default {
       // start with a centered square covering 80% of the image's shorter side
       const b = imageBounds();
       const size = Math.min(b.width, b.height) * 0.8;
-      selection.$change(b.x + (b.width - size) / 2, b.y + (b.height - size) / 2, size, size);
+      selection.$change(
+        b.x + (b.width - size) / 2,
+        b.y + (b.height - size) / 2,
+        size,
+        size,
+      );
     },
     closeCropping() {
       this.openCropper = false;

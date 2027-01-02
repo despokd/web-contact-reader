@@ -1,8 +1,15 @@
 <template>
-  <Modal :open="open" :heading="heading" @update:open="$emit('cancel')">
+  <Modal
+    :open="open"
+    :heading="heading"
+    :close-label="$t('close')"
+    @update:open="$emit('cancel')"
+  >
     {{ text }}
     <template #actions>
-      <Button variant="secondary" @click="$emit('cancel')">{{ cancelLabel }}</Button>
+      <Button variant="secondary" @click="$emit('cancel')">{{
+        cancelLabel || $t("cancel")
+      }}</Button>
       <Button variant="danger" @click="$emit('confirm')">{{ confirmLabel }}</Button>
     </template>
   </Modal>
@@ -20,7 +27,7 @@ export default {
     heading: { type: String, required: true },
     text: { type: String, required: true },
     confirmLabel: { type: String, required: true },
-    cancelLabel: { type: String, default: "Cancel" },
+    cancelLabel: { type: String, default: undefined },
   },
   emits: ["cancel", "confirm"],
 };

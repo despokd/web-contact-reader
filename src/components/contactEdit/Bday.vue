@@ -1,8 +1,8 @@
 <template>
   <EntryGroup
     v-slot="{ entry }"
-    label="Birthday"
-    noun="birthday"
+    :label="$t('bday.label')"
+    :noun="$t('bday.noun')"
     icon="calendar"
     :entries="bday"
     :max="1"
@@ -11,7 +11,8 @@
   >
     <DateField
       :value="toField(entry.bday)"
-      label="Birthday"
+      :label="$t('bday.label')"
+      :labels="labels"
       year-optional
       :max="today"
       :hint="hint(entry.bday)"
@@ -52,15 +53,21 @@ export default {
       today: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
     };
   },
+  computed: {
+    labels() {
+      const keys = ["day", "month", "year", "incomplete", "invalid", "range"];
+      return Object.fromEntries(keys.map((key) => [key, this.$t(`bday.${key}`)]));
+    },
+  },
   methods: {
     toField,
     fromField,
     hint(stored) {
       const date = toField(stored);
       if (!date) return undefined;
-      if (date.startsWith("--")) return "Year missing";
+      if (date.startsWith("--")) return this.$t("bday.noYear");
       const age = this.today.slice(0, 4) - date.slice(0, 4);
-      return `${this.today.slice(5) < date.slice(5) ? age - 1 : age} years`;
+      return this.$t("bday.age", this.today.slice(5) < date.slice(5) ? age - 1 : age);
     },
   },
 };

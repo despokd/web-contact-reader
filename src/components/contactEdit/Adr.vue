@@ -1,8 +1,8 @@
 <template>
   <EntryGroup
     v-slot="{ entry }"
-    label="Address"
-    noun="address"
+    :label="$t('adr.label')"
+    :noun="$t('adr.noun')"
     icon="pin"
     :entries="adr"
     @add="adr.push({ adr: Array(7).fill(''), type: ['home'] })"
@@ -10,29 +10,35 @@
   >
     <TypeSelect v-model:types="entry.type" :kinds="kinds" />
     <template v-if="isExpanded">
-      <TextField v-model:value="entry.adr[0]" label="Address line 1" />
-      <TextField v-model:value="entry.adr[1]" label="Address line 2" />
+      <TextField v-model:value="entry.adr[0]" :label="$t('adr.line1')" />
+      <TextField v-model:value="entry.adr[1]" :label="$t('adr.line2')" />
     </template>
-    <TextField v-model:value="entry.adr[2]" label="Street" />
-    <TextField v-model:value="entry.adr[3]" label="City" />
+    <TextField v-model:value="entry.adr[2]" :label="$t('adr.street')" />
+    <TextField v-model:value="entry.adr[3]" :label="$t('adr.city')" />
     <div class="pair">
-      <TextField v-model:value="entry.adr[4]" label="State" />
-      <TextField v-model:value="entry.adr[5]" label="Zip code" />
+      <TextField v-model:value="entry.adr[4]" :label="$t('adr.state')" />
+      <TextField v-model:value="entry.adr[5]" :label="$t('adr.zip')" />
     </div>
-    <TextField v-model:value="entry.adr[6]" label="Country" />
+    <TextField v-model:value="entry.adr[6]" :label="$t('adr.country')" />
     <div class="buttons">
       <Button
         variant="secondary"
-        :href="'https://www.google.com/maps/place/' + encodeURIComponent(toText(entry.adr))"
+        :href="
+          'https://www.google.com/maps/place/' + encodeURIComponent(toText(entry.adr))
+        "
         target="_blank"
         rel="noopener"
-        aria-label="Maps, search this address on Google Maps in a new tab"
+        :aria-label="$t('adr.mapsLabel')"
       >
         <template #leading><AppIcon name="pin" /></template>
-        Maps
+        {{ $t("adr.maps") }}
       </Button>
-      <Button variant="quiet" :aria-expanded="isExpanded" @click="isExpanded = !isExpanded">
-        Additional address lines
+      <Button
+        variant="quiet"
+        :aria-expanded="isExpanded"
+        @click="isExpanded = !isExpanded"
+      >
+        {{ $t("adr.more") }}
       </Button>
     </div>
   </EntryGroup>
@@ -57,12 +63,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import EntryGroup from "@/components/contactEdit/helper/EntryGroup.vue";
 import TypeSelect from "@/components/contactEdit/helper/TypeSelect.vue";
 
-const kinds = [
-  { name: "Default", value: "pref" },
-  { name: "Home", value: "home" },
-  { name: "Work", value: "work" },
-  { name: "Other", value: null },
-];
+const kinds = ["pref", "home", "work", null];
 
 export default {
   name: "contact-edit-adr",

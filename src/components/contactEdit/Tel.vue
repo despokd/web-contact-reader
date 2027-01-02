@@ -1,8 +1,8 @@
 <template>
   <EntryGroup
     v-slot="{ entry }"
-    label="Phone"
-    noun="phone number"
+    :label="$t('tel.label')"
+    :noun="$t('tel.noun')"
     icon="phone"
     :entries="tel"
     @add="tel.push({ number: '', type: ['cell'] })"
@@ -12,10 +12,10 @@
       <TypeSelect v-model:types="entry.type" :kinds="kinds" />
       <CheckedField
         v-model:value="entry.number"
-        label="Phone number"
+        :label="$t('tel.field')"
         inputmode="tel"
         :pattern="pattern"
-        message="This is not a complete phone number."
+        :message="$t('tel.error')"
       />
     </div>
   </EntryGroup>
@@ -40,17 +40,7 @@ import CheckedField from "@/components/contactEdit/helper/CheckedField.vue";
 import EntryGroup from "@/components/contactEdit/helper/EntryGroup.vue";
 import TypeSelect from "@/components/contactEdit/helper/TypeSelect.vue";
 
-const kinds = [
-  { name: "Default", value: "pref" },
-  { name: "Phone", value: "cell" },
-  { name: "Mobil", value: "x-mobil" },
-  { name: "Voice", value: "voice" },
-  { name: "Home", value: "home" },
-  { name: "Work", value: "work" },
-  { name: "Fax", value: "fax" },
-  { name: "Pager", value: "pager" },
-  { name: "Other", value: null },
-];
+const kinds = ["pref", "cell", "x-mobil", "voice", "home", "work", "fax", "pager", null];
 
 const pattern =
   /^\d?(?:(?:[+]?(?:[\d]{1,3}(?:[ ]+|[-.])))?[(]?(?:[\d]{3})[-/)]?(?:[ ]+)?)?(?:[a-zA-Z2-9][a-zA-Z0-9 \-.]{6,})(?:(?:[ ]+|[xX]|(i:ext[.]?)){1,2}(?:[\d]{1,5}))?$/;

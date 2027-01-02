@@ -1,15 +1,15 @@
 <template>
   <EntryGroup
     v-slot="{ entry }"
-    label="Organization"
-    noun="organization"
+    :label="$t('org.label')"
+    :noun="$t('org.noun')"
     icon="organization"
     :entries="org"
     @add="org.push({ org: '', title: '' })"
     @remove="org.splice($event, 1)"
   >
-    <TextField v-model:value="entry.org" label="Organization" />
-    <TextField v-model:value="entry.title" label="Title" />
+    <TextField v-model:value="entry.org" :label="$t('org.field')" />
+    <TextField v-model:value="entry.title" :label="$t('org.title')" />
   </EntryGroup>
 </template>
 

@@ -1,7 +1,7 @@
 <template>
   <EntryGroup
-    label="Notes"
-    noun="note"
+    :label="$t('note.label')"
+    :noun="$t('note.noun')"
     icon="note"
     :entries="isOpen ? [note] : []"
     :max="1"
@@ -10,7 +10,7 @@
   >
     <TextField
       :value="note"
-      label="Notes"
+      :label="$t('note.label')"
       multiline
       @update:value="$emit('update:note', $event)"
     />

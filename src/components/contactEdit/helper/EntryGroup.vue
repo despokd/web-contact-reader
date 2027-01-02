@@ -7,7 +7,11 @@
         <slot name="actions" :entry="entry" />
         <IconButton
           variant="quiet"
-          :label="`Delete ${noun}${entries.length > 1 ? ' ' + (index + 1) : ''}`"
+          :label="
+            entries.length > 1
+              ? $t('edit.removeNumbered', { noun, number: index + 1 })
+              : $t('edit.remove', { noun })
+          "
           @click="remove(index)"
         >
           <AppIcon name="delete" />
@@ -17,7 +21,7 @@
     <template v-if="entries.length < max" #actions>
       <Button variant="quiet" class="entry-add" @click="add()">
         <template #leading><AppIcon name="add" /></template>
-        Add {{ noun }}
+        {{ $t("edit.add", { noun }) }}
       </Button>
     </template>
   </FieldGroup>
