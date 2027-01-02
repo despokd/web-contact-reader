@@ -1,157 +1,153 @@
 <template>
   <div class="contacts">
-    <ContactEdit
-      v-show="false"
-      ref="editNewContact"
-      :contact="conNew"
-      @saved="saveNewContact($event)"
-    />
+    <Title ref="title" :level="1" tabindex="-1">Contacts</Title>
+
+    <ul v-if="contacts.length > 0" class="contacts__list">
+      <li v-for="contact in contacts" :key="contact.id">
+        <ContactRow
+          :contact="contact"
+          @edit="editContact(contact)"
+          @delete="contactToDelete = contact"
+        />
+      </li>
+    </ul>
+    <div v-else-if="loaded" class="contacts__empty">
+      <p>No contacts yet. Create one or import a .vcf-file. Everything stays in your browser.</p>
+      <Button size="large" @click="newContact()">
+        <template #leading><AppIcon name="add" /></template>
+        Create a new contact
+      </Button>
+    </div>
+
+    <ActionMenu label="Manage contacts">
+      <Button full-width variant="secondary" @click="newContact()">
+        <template #leading><AppIcon name="person" /></template>
+        Create contact
+      </Button>
+      <Button full-width variant="secondary" @click="exportContacts()">
+        <template #leading><AppIcon name="export" /></template>
+        Export all
+      </Button>
+      <Button full-width variant="secondary" @click="openFileInput()">
+        <template #leading><AppIcon name="import" /></template>
+        Import contacts
+      </Button>
+      <Button full-width variant="danger" @click="askDeleteAll = true">
+        <template #leading><AppIcon name="delete" /></template>
+        Delete all
+      </Button>
+    </ActionMenu>
+
     <input
       ref="fileInput"
       type="file"
-      class="d-none"
-      aria-hidden="true"
+      hidden
       accept=".vcf,text/vcard"
       @change="importVcf($event)"
     />
 
-    <v-row>
-      <v-col cols="12">
-        <ContactList
-          v-for="contact in contacts"
-          :key="contact.id"
-          :contact="contact"
-          @saved="saveContact($event)"
-          @deleted="deleteContact($event)"
-        />
+    <ContactEdit
+      :open="editOpen"
+      :contact="edited"
+      @saved="saveContact($event)"
+      @deleted="contactToDelete = $event"
+      @closed="editOpen = false"
+    />
 
-        <div
-          v-if="contacts.length === 0"
-          class="d-flex align-center justify-center"
-          style="height: 90vh"
-        >
-          <v-btn color="primary" size="x-large" @click="newContact()">
-            <v-icon start>mdi-account-plus</v-icon>
-            Create a new contact
-          </v-btn>
-        </div>
-      </v-col>
-    </v-row>
+    <ConfirmDialog
+      :open="contactToDelete !== null"
+      heading="Delete contact?"
+      :text="`${contactToDelete?.name.full || 'This contact'} will be deleted from this browser. This cannot be undone.`"
+      confirm-label="Delete contact"
+      @cancel="contactToDelete = null"
+      @confirm="deleteContact(contactToDelete)"
+    />
+    <ConfirmDialog
+      :open="askDeleteAll"
+      heading="Delete all contacts?"
+      :text="`All contacts (${contacts.length}) will be deleted from this browser. Without an export they are lost.`"
+      confirm-label="Delete all contacts"
+      @cancel="askDeleteAll = false"
+      @confirm="deleteAllContacts()"
+    />
 
-    <v-speed-dial
-      v-model="fab"
-      location="top center"
-      transition="slide-y-reverse-transition"
-    >
-      <template #activator="{ props: activatorProps }">
-        <v-btn
-          v-bind="activatorProps"
-          class="contacts__fab"
-          color="primary"
-          size="large"
-          :icon="fab ? 'mdi-close' : 'mdi-account-multiple-plus'"
-          title="Manage contacts"
-          aria-label="Manage contacts"
-        ></v-btn>
-      </template>
-      <v-btn
-        key="create"
-        icon="mdi-plus"
-        size="small"
-        color="success"
-        title="Create contact"
-        @click="newContact()"
-      ></v-btn>
-      <v-btn
-        key="export"
-        icon="mdi-download"
-        size="small"
-        color="primary"
-        title="Export all"
-        @click="exportContacts()"
-      ></v-btn>
-      <v-btn
-        key="import"
-        icon="mdi-upload"
-        size="small"
-        color="primary"
-        title="Import contacts"
-        @click="openFileInput()"
-      ></v-btn>
-      <v-btn
-        key="delete"
-        icon="mdi-delete"
-        size="small"
-        color="error"
-        title="Delete all"
-        @click="deleteAllContacts()"
-      ></v-btn>
-    </v-speed-dial>
-
-    <v-snackbar v-model="snackbar.open" :timeout="snackbar.timeout">
-      {{ snackbar.text }}
-      <template #actions>
-        <v-btn variant="text" color="primary" @click="snackbar.open = false"> Close </v-btn>
-      </template>
-    </v-snackbar>
+    <Toast v-model:open="snackbar.open" :message="snackbar.text" />
   </div>
 </template>
 
-<style>
-.contacts__fab {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 5;
+<style scoped>
+.contacts {
+  display: grid;
+  gap: var(--kd-space-4);
+  /* keeps the last contact clear of the action menu */
+  padding-block-end: var(--kd-space-5);
 }
-.avatar-gradient {
-  background: linear-gradient(
-    0deg,
-    rgba(1, 22, 101, 0.6012780112044818) 0%,
-    rgba(0, 212, 255, 0) 100%
-  );
+.contacts__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contacts__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--kd-space-3);
+}
+.contacts__empty p {
+  margin: 0;
 }
 </style>
 
 <script>
-import ContactList from "@/components/ContactList.vue";
+import { ActionMenu, Button, Title, Toast } from "@despokd/kd-design-system-vue";
+import AppIcon from "@/components/AppIcon.vue";
+import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import ContactRow from "@/components/ContactRow.vue";
 import ContactEdit from "@/components/contactEdit/ContactEdit.vue";
 import { openDB } from "idb";
 import vCard from "vcf";
 
+const emptyContact = () => ({
+  name: {
+    full: "",
+    short: "",
+    prefix: "",
+    forename: "",
+    middlenames: "",
+    surname: "",
+    suffix: "",
+  },
+  org: [],
+  img: [],
+  tel: [],
+  email: [],
+  adr: [],
+  url: [],
+  bday: [],
+  note: "",
+});
+
 export default {
   name: "contacts",
   components: {
-    ContactList,
+    ActionMenu,
+    AppIcon,
+    Button,
+    ConfirmDialog,
     ContactEdit,
+    ContactRow,
+    Title,
+    Toast,
   },
   data: () => {
     return {
       contacts: [],
-      conNew: {
-        name: {
-          full: "",
-          short: "",
-          prefix: "",
-          forename: "",
-          middlenames: "",
-          surname: "",
-          suffix: "",
-        },
-        org: [],
-        img: [],
-        tel: [],
-        email: [],
-        adr: [],
-        url: [],
-        bday: [],
-        note: "",
-      },
-      editNewContact: false,
-      fab: false,
+      loaded: false,
+      editOpen: false,
+      edited: emptyContact(),
+      contactToDelete: null,
+      askDeleteAll: false,
       snackbar: {
-        text: "Error",
-        timeout: 3000,
+        text: "",
         open: false,
       },
     };
@@ -208,7 +204,7 @@ export default {
     },
     formatContact: function (card) {
       // set new contact object
-      let conNew = JSON.parse(JSON.stringify(this.conNew));
+      let conNew = emptyContact();
 
       // set name
       let name = getFieldData(card.get("n"));
@@ -428,6 +424,7 @@ export default {
       getContactsFromDb().then((result) => {
         this.contacts = result;
         this.sortBySurname();
+        this.loaded = true;
       });
     },
     sortBySurname() {
@@ -447,9 +444,12 @@ export default {
       // delete contact in vue data
       let i = this.getContactIndex(contact.id);
       this.contacts = [...this.contacts.slice(0, i), ...this.contacts.slice(i + 1)];
+      this.contactToDelete = null;
+      this.editOpen = false;
+      this.focusTitle();
 
       // show feedback
-      let name = contact.name.full !== undefined ? contact.name.full : "Contact";
+      let name = contact.name.full || "Contact";
       this.snackbar.text = name + " deleted";
       this.snackbar.open = true;
     },
@@ -459,31 +459,36 @@ export default {
 
       // delete contacts in vue data
       this.contacts = [];
+      this.askDeleteAll = false;
 
       // show feedback
       this.snackbar.text = "All contacts deleted";
       this.snackbar.open = true;
     },
     newContact() {
-      this.editNewContact = true;
-      this.$refs.editNewContact.dialog = true;
+      this.editContact(emptyContact());
     },
-    saveNewContact(contact) {
-      // close editing
-      this.editNewContact = false;
-      // save to DB / vue date
-      this.saveContact(contact);
-      // reset default data
+    editContact(contact) {
+      this.edited = contact;
+      this.editOpen = true;
+    },
+    // the button that had the focus is gone together with its contact
+    async focusTitle() {
+      await this.$nextTick();
+      this.$refs.title.$el.focus();
     },
     async saveContact(updatedContact) {
       // update contact in db
       await saveContactDb(updatedContact);
+      this.editOpen = false;
 
       // update contact in vue data
       if ("id" in updatedContact) {
         this.contacts[this.getContactIndex(updatedContact.id)] = updatedContact;
         // sort contacts
         this.sortBySurname();
+        // sorting can move the row, which loses the focus
+        this.$nextTick(() => document.getElementById("edit-" + updatedContact.id)?.focus());
       } else {
         // fallback -> add to list
         this.getContacts();

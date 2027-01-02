@@ -1,61 +1,66 @@
 <template>
-  <div class="contact-edit-bday">
-    <v-row>
-      <v-col cols="1">
-        <SectionIcon section="Birthday" icon="mdi-calendar" />
-      </v-col>
-      <v-col cols="11">
-        <v-container>
-          <BdayInput
-            v-for="(bdayItem, index) in bday"
-            :bday="bdayItem"
-            :key="index"
-            @deleted="deleteBday(index)"
-          ></BdayInput>
-          <v-spacer :class="bday.length > 0 ? 'mb-n6' : ''"></v-spacer>
-          <v-row v-if="bday.length < 1">
-            <v-col>
-              <v-btn
-                color="primary"
-                size="small"
-                @click="addBday()"
-                variant="text"
-                style="margin-top: 2px"
-                :class="bday.length > 0 ? 'mt-n8' : ''"
-              >
-                <v-icon start>mdi-plus</v-icon>
-                Add birthday
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-container>
-      </v-col>
-    </v-row>
-  </div>
+  <EntryGroup
+    v-slot="{ entry }"
+    label="Birthday"
+    noun="birthday"
+    icon="calendar"
+    :entries="bday"
+    :max="1"
+    @add="bday.push({ bday: null })"
+    @remove="bday.splice($event, 1)"
+  >
+    <DateField
+      :value="toField(entry.bday)"
+      label="Birthday"
+      year-optional
+      :max="today"
+      :hint="hint(entry.bday)"
+      @update:value="entry.bday = fromField($event)"
+    />
+  </EntryGroup>
 </template>
 
 <script>
-import SectionIcon from "@/components/contactEdit/helper/SectionIcon.vue";
-import BdayInput from "@/components/contactEdit/helper/BdayInput.vue";
+import { DateField } from "@despokd/kd-design-system-vue";
+import EntryGroup from "@/components/contactEdit/helper/EntryGroup.vue";
+
+const pad = (n) => String(n).padStart(2, "0");
+
+// birthdays are stored as "YYYY-MM-DD"; year 0001 marks a missing year,
+// which DateField writes as "--MM-DD"
+function toField(stored) {
+  const match = /^(\d{4})-?(\d{2})-?(\d{2})/.exec(stored || "");
+  if (!match) return "";
+  const [, year, month, day] = match;
+  return `${year === "0001" ? "-" : year}-${month}-${day}`;
+}
+
+const fromField = (value) => value.replace(/^--/, "0001-") || null;
 
 export default {
   name: "contact-edit-bday",
+  components: { DateField, EntryGroup },
   props: {
     bday: {
       default: () => [],
       type: Array,
     },
   },
-  components: {
-    SectionIcon,
-    BdayInput,
+  data() {
+    const now = new Date();
+    return {
+      today: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    };
   },
   methods: {
-    addBday() {
-      this.bday.push({ bday: null });
-    },
-    deleteBday(index) {
-      this.bday.splice(index, 1);
+    toField,
+    fromField,
+    hint(stored) {
+      const date = toField(stored);
+      if (!date) return undefined;
+      if (date.startsWith("--")) return "Year missing";
+      const age = this.today.slice(0, 4) - date.slice(0, 4);
+      return `${this.today.slice(5) < date.slice(5) ? age - 1 : age} years`;
     },
   },
 };

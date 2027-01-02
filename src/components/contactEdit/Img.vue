@@ -1,83 +1,39 @@
 <template>
-  <div class="contact-edit-img mt-3" style="width: 100%">
-    <v-row justify="center">
-      <v-col cols="12" class="d-flex justify-center">
-        <v-badge
-          location="bottom end"
-          offset-x="12"
-          offset-y="12"
-          bordered
-          color="primary"
-          icon="mdi-pencil"
-        >
-          <v-avatar
-            :color="color"
-            size="100"
-            class="editImage avatar-gradient"
-            tabindex="0"
-            role="button"
-            aria-label="Edit contact image"
-            @click="editImage = !editImage"
-            @keydown.enter="editImage = !editImage"
-          >
-            <v-img v-if="img" :src="img.src" :alt="contact.name.full" />
-            <span v-else class="text-headline-medium text-white">{{ contact.name.short }}</span>
-          </v-avatar>
-        </v-badge>
-      </v-col>
-      <v-col cols="12" v-if="editImage" class="d-flex justify-center">
-        <v-btn v-if="img" variant="text" color="error" @click="removeAll()">
-          <v-icon start>mdi-delete</v-icon>Delete
-        </v-btn>
-        <v-btn color="primary" @click="uploadImage()">
-          <v-icon start>mdi-camera</v-icon>Add new
-        </v-btn>
-      </v-col>
-      <v-col class="d-flex justify-center">
-        <p>{{ contact.name.full }}</p>
-      </v-col>
-    </v-row>
+  <div class="image">
+    <Avatar :src="img?.src" :initials="contact.name.short" alt="" />
+    <div class="image__buttons">
+      <Button variant="secondary" @click="$refs.fileInput.click()">
+        <template #leading><AppIcon name="camera" /></template>
+        {{ img ? "Change image" : "Add image" }}
+      </Button>
+      <Button v-if="img" variant="quiet" @click="removeAll()">Delete image</Button>
+    </div>
 
-    <input
-      ref="fileInput"
-      type="file"
-      class="d-none"
-      aria-hidden="true"
-      accept="image/*"
-      @change="readFile($event)"
-    />
+    <input ref="fileInput" type="file" hidden accept="image/*" @change="readFile($event)" />
 
-    <v-dialog
-      v-model="openCropper"
-      max-width="800px"
-      @after-enter="initCropper()"
-      @after-leave="openCropper || destroyCropper()"
-    >
-      <v-card :loading="loading">
-        <v-card-title>Crop image</v-card-title>
-        <v-card-text>
-          <div ref="cropWrap" class="cropper-wrap"></div>
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="primary" variant="text" @click="closeCropping()">Cancel</v-btn>
-          <v-btn color="primary" variant="flat" :disabled="loading" @click="save()">
-            <v-icon start>mdi-content-save</v-icon>Save
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <Modal :open="openCropper" heading="Crop image" size="large" @update:open="closeCropping()">
+      <Loading v-if="loading" label="Loading image" />
+      <div ref="cropWrap" class="cropper-wrap"></div>
+      <template #actions>
+        <Button variant="secondary" @click="closeCropping()">Cancel</Button>
+        <Button :disabled="loading" @click="save()">Save image</Button>
+      </template>
+    </Modal>
   </div>
 </template>
 
 <style scoped>
-.editImage {
-  transition: 0.3s ease;
+.image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kd-space-3);
+  padding-block-end: var(--kd-space-3);
 }
-.editImage:focus,
-.editImage:hover {
-  opacity: 0.5;
-  cursor: pointer;
+.image__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-space-1);
 }
 </style>
 
@@ -89,7 +45,9 @@
 </style>
 
 <script>
+import { Avatar, Button, Loading, Modal } from "@despokd/kd-design-system-vue";
 import Cropper from "cropperjs";
+import AppIcon from "@/components/AppIcon.vue";
 
 // square selection, image locked inside the canvas
 const cropperTemplate = `
@@ -117,13 +75,12 @@ const outputSize = 512;
 
 export default {
   name: "contact-edit-img",
+  components: { AppIcon, Avatar, Button, Loading, Modal },
   props: {
     contact: { type: Object, required: true },
-    color: { type: String, default: undefined },
   },
   data() {
     return {
-      editImage: false,
       openCropper: false,
       loading: true,
     };
@@ -142,10 +99,6 @@ export default {
     this.destroyCropper();
   },
   methods: {
-    uploadImage() {
-      this.$refs.fileInput.click();
-      this.editImage = false;
-    },
     readFile(event) {
       const file = event.target.files[0];
       event.target.value = ""; // allow picking the same file again
@@ -162,12 +115,11 @@ export default {
       });
       reader.readAsDataURL(file);
     },
-    // runs once the file is read and the dialog has finished opening, whichever is last;
-    // the selection is measured on screen, so the dialog must not be mid-transition
+    // the selection is measured on screen, so the dialog has to be open
     async initCropper() {
+      await this.$nextTick();
       const wrap = this.$refs.cropWrap;
       if (!this.imageSrc || !wrap || this.cropper || !this.openCropper) return;
-      if (wrap.closest(".v-overlay__content")?.getAnimations().length) return;
 
       // a fresh <img> each time: destroy() removes it together with the cropper
       const image = document.createElement("img");
@@ -212,6 +164,7 @@ export default {
     },
     closeCropping() {
       this.openCropper = false;
+      this.destroyCropper();
     },
     destroyCropper() {
       if (this.cropper) {
@@ -235,7 +188,6 @@ export default {
     },
     removeAll() {
       this.contact.img.splice(0);
-      this.editImage = false;
     },
   },
 };

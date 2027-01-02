@@ -1,7 +1,9 @@
+import "@despokd/kd-design-system/base.css";
+import "@despokd/kd-design-system/fonts.css";
+import "./app.css";
 import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
 import i18n from "./plugins/i18n";
-import vuetify from "./plugins/vuetify";
 
-createApp(App).use(router).use(i18n).use(vuetify).mount("#app");
+createApp(App).use(router).use(i18n).mount("#app");

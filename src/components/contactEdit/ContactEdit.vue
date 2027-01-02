@@ -1,59 +1,56 @@
 <template>
-  <div class="contact-edit">
-    <v-btn icon variant="text" @click="dialog = true" aria-label="Edit contact">
-      <v-icon> mdi-pencil </v-icon>
-    </v-btn>
-    <v-btn icon variant="text" @click="deleteContact()" aria-label="Delete contact">
-      <v-icon> mdi-delete </v-icon>
-    </v-btn>
+  <Modal
+    :open="open"
+    :heading="draft.name.full || 'New contact'"
+    size="large"
+    @update:open="cancel()"
+  >
+    <!-- an invalid birthday keeps the form from being sent, everything else can be saved as it is -->
+    <form v-if="open" :id="formId" @submit.prevent="$emit('saved', clone(draft))">
+      <EditImg :contact="draft" />
+      <EditName :name="draft.name" />
+      <EditTel :tel="draft.tel" />
+      <EditEmail :email="draft.email" />
+      <EditOrg :org="draft.org" />
+      <EditAdr :adr="draft.adr" />
+      <EditUrl :url="draft.url" />
+      <EditBday :bday="draft.bday" />
+      <EditNote v-model:note="draft.note" />
+    </form>
+    <template #actions>
+      <Button
+        v-if="'id' in contact"
+        variant="danger"
+        class="delete"
+        @click="$emit('deleted', contact)"
+      >
+        Delete
+      </Button>
+      <Button variant="secondary" @click="cancel()">Cancel</Button>
+      <Button type="submit" :form="formId">Save</Button>
+    </template>
+  </Modal>
 
-    <v-dialog v-model="dialog" max-width="500px" :fullscreen="isMobile">
-      <v-card>
-        <v-toolbar v-if="isMobile">
-          <v-btn icon variant="text" @click="dialog = false">
-            <v-icon>mdi-close</v-icon>
-          </v-btn>
-          <v-toolbar-title>{{ cachedContact.name.full }}</v-toolbar-title>
-          <v-spacer> </v-spacer>
-          <v-btn color="primary" @click="save()">
-            <v-icon start> mdi-content-save </v-icon>Save
-          </v-btn>
-        </v-toolbar>
-
-        <v-card-title>
-          <EditImg :contact="cachedContact" :color="color" />
-        </v-card-title>
-
-        <v-card-text>
-          <EditName :name="cachedContact.name" />
-          <EditTel :tel="cachedContact.tel" />
-          <EditEmail :email="cachedContact.email" />
-          <EditOrg :org="cachedContact.org" />
-          <EditAdr :adr="cachedContact.adr" />
-          <EditUrl :url="cachedContact.url" />
-          <EditBday :bday="cachedContact.bday" />
-          <EditNote v-model:note="cachedContact.note" />
-        </v-card-text>
-
-        <v-card-actions class="pb-3">
-          <v-btn color="error" variant="text" :block="isMobile" @click="deleteContact()">
-            <v-icon start> mdi-delete </v-icon>
-            Delete
-          </v-btn>
-          <v-spacer v-if="!isMobile"></v-spacer>
-          <v-btn v-if="!isMobile" color="primary" variant="text" @click="cancel()">
-            Cancel
-          </v-btn>
-          <v-btn v-if="!isMobile" color="primary" @click="save()">
-            <v-icon start> mdi-content-save </v-icon>Save
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-  </div>
+  <ConfirmDialog
+    :open="askDiscard"
+    heading="Discard changes?"
+    text="What you changed in this contact is not saved yet."
+    confirm-label="Discard changes"
+    cancel-label="Keep editing"
+    @cancel="askDiscard = false"
+    @confirm="close()"
+  />
 </template>
 
+<style scoped>
+.delete {
+  margin-inline-end: auto;
+}
+</style>
+
 <script>
+import { Button, Modal } from "@despokd/kd-design-system-vue";
+import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import EditImg from "@/components/contactEdit/Img.vue";
 import EditName from "@/components/contactEdit/Name.vue";
 import EditTel from "@/components/contactEdit/Tel.vue";
@@ -64,9 +61,14 @@ import EditUrl from "@/components/contactEdit/Url.vue";
 import EditBday from "@/components/contactEdit/Bday.vue";
 import EditNote from "@/components/contactEdit/Note.vue";
 
+const clone = (contact) => JSON.parse(JSON.stringify(contact));
+
 export default {
   name: "contact-edit",
   components: {
+    Button,
+    ConfirmDialog,
+    Modal,
     EditImg,
     EditName,
     EditTel,
@@ -78,49 +80,32 @@ export default {
     EditNote,
   },
   props: {
+    open: { type: Boolean, required: true },
     contact: { type: Object, required: true },
-    color: {
-      type: String,
-      default: "#" + ((Math.random() * 0xffffff) << 0).toString(16),
-    },
   },
-  emits: ["saved", "deleted"],
-  data: () => {
+  emits: ["saved", "deleted", "closed"],
+  data() {
     return {
-      dialog: false,
-      cachedContact: {},
+      askDiscard: false,
+      draft: clone(this.contact),
+      formId: "contact-form",
     };
   },
-  created() {
-    this.setCachedContact();
-  },
-  computed: {
-    isMobile() {
-      // show dialog as fullscreen for mobile screens
-      return this.$vuetify.display.height <= 960;
-    },
-  },
   watch: {
-    dialog(open) {
+    open(open) {
       // start every edit from the current contact, not from a previous unsaved draft
-      if (open) this.setCachedContact();
+      if (open) this.draft = clone(this.contact);
     },
   },
   methods: {
-    setCachedContact() {
-      this.cachedContact = JSON.parse(JSON.stringify(this.contact));
-    },
-    save() {
-      this.dialog = false;
-      this.$emit("saved", JSON.parse(JSON.stringify(this.cachedContact)));
-    },
+    clone,
     cancel() {
-      this.dialog = false;
-      this.setCachedContact();
+      if (JSON.stringify(this.draft) === JSON.stringify(this.contact)) this.close();
+      else this.askDiscard = true;
     },
-    deleteContact() {
-      this.dialog = false;
-      this.$emit("deleted", this.contact);
+    close() {
+      this.askDiscard = false;
+      this.$emit("closed");
     },
   },
 };
